@@ -237,4 +237,12 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'q') { query = e.target.value; fillList(); } });
 
 deal(); render(); paintTheme();
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+/* 홈 화면 앱은 다시 열어도 새로고침되지 않는다 — 열 때마다 새 버전을 확인하고, 있으면 한 번 새로 읽는다 */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1')) {
+  const had = !!navigator.serviceWorker.controller;
+  let done = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !done) { done = true; location.reload(); } });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  });
+}
