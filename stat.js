@@ -22,12 +22,14 @@ function makeSTAT() {
     while (did(d)) { n++; d--; }
     return n;
   }
-  /* 하루 기록 — 첫 줄은 상용한자, 나머지는 한 것만 짧게 잇는다 */
+  const KEY = `<span class="key">${['少', '中', '多', '超過'].map((k, i) => `<i class="l${i + 1}"></i><span lang="ja">${k}</span>`).join('')}</span>`;
+  /* 하루 기록 — 첫 줄은 상용한자, 다음 줄은 일무따 · 생활표현. 시험필수 · 복습 · 들은 문장은 적지 않고, 그날 그것만 했으면 「그 밖의 학습」으로 묶는다 */
   function detail(log, day) {
     const d = log[day] || {}, item = (k, v) => `<span><em>${k}</em>${v}</span>`, one = (...xs) => { const on = xs.filter(x => x[1]); return on.map(([t, n]) => on.length > 1 || t === '퀴즈' ? `${t} <b>${n}</b>` : `<b>${n}</b>`).join(' / '); };
     const joyo = d.han || d.joyo || d.joyoR ? item('상용한자', [['학습', d.han], ['빈칸', d.joyo], ['읽기', d.joyoR]].map(([t, n]) => `${t} <b>${n || 0}</b>`).join(' / ')) : '';
-    const rest = [['일무따', one(['외움', d.ilmk], ['퀴즈', d.ilm])], ...LEVELS.filter(l => l !== 'joyo').map(l => [JPN[l].name, one(['', sum(d, l, l + 'R')])]), ['복습', one(['', d.rev])], ['들은 문장', one(['', d.heard])]].filter(x => x[1]);
-    return `<strong>${name(day)}</strong>${joyo ? `<p>${joyo}</p>` : ''}${rest.length ? `<p>${rest.map(x => item(...x)).join('')}</p>` : ''}${joyo || rest.length ? '' : '<p>기록 없음</p>'}`;
+    const rest = [['일무따', one(['외움', d.ilmk], ['퀴즈', d.ilm])], [JPN.life.name, one(['', sum(d, 'life', 'lifeR')])]].filter(x => x[1]), etc = solved(d) + (d.heard || 0);
+    if (!joyo && !rest.length && etc) rest.push(['그 밖의 학습', `<b>${etc}</b>`]);
+    return `${joyo ? `<p>${joyo}</p>` : ''}${rest.length ? `<p>${rest.map(x => item(...x)).join('')}</p>` : ''}${joyo || rest.length ? '' : '<p>기록 없음</p>'}`;
   }
   /* 날짜를 누르면 그 칸 위에 뜨는 말풍선. 카드 밖으로 나가지 않게 옆으로 민다 */
   function place() {
@@ -47,8 +49,7 @@ function makeSTAT() {
       cells.push(`<button data-act="stat" data-v="day" data-id="${d}" class="l${lv}" ${d > today() ? 'disabled' : ''} ${d === today() ? 'aria-current="date"' : ''} aria-pressed="${d === sel}" aria-label="${name(d)}, 학습 ${n}개${lv === 4 ? ', 100개 초과' : ''}${both(r) ? ', 하루 분량 완료' : ''}"><span>${i + 1}</span><small>${both(r) ? '✓' : n || ''}</small></button>`);
     }
     return `<div class="calhead"><button class="icon" data-act="stat" data-v="move" data-id="1" aria-label="지난달">${ARROW('M14.500 6l-6 6 6 6')}</button><b>${y}년 ${m + 1}월</b><button class="icon" data-act="stat" data-v="move" data-id="-1" aria-label="다음 달" ${back ? '' : 'disabled'}>${ARROW('M9.500 6l6 6-6 6')}</button></div>
-      <div class="cal">${[...'일월화수목금토'].map(x => `<i>${x}</i>`).join('')}${cells.join('')}${sel ? `<div class="bubble" role="status">${detail(log, sel)}</div>` : ''}</div><div class="today-log">${detail(log, today())}</div>
-      <p class="key">${[['少', '적음'], ['中', '중간'], ['多', '많음'], ['超過', '초과']].map(([k, t], i) => `<span class="l${i + 1}"></span><i lang="ja" title="${t}">${k}</i>`).join('')}</p>`;
+      <div class="cal">${[...'일월화수목금토'].map(x => `<i>${x}</i>`).join('')}${cells.join('')}${sel ? `<div class="bubble" role="status"><strong>${name(sel)}</strong>${detail(log, sel)}</div>` : ''}</div><div class="today-log">${detail(log, today())}</div>`;
   }
   const ARROW = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 
@@ -79,7 +80,7 @@ function makeSTAT() {
         ${goal('상용한자 학습', hanLog().ids.length, GOAL.han)}${goal('상용한자 빈칸', didToday('blank'), GOAL.word)}${goal('상용한자 읽기', didToday('read'), GOAL.word)}${goal('일무따 외움', d.ilmk || 0, DAILY)}
         <div class="tiles">${extra.map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
         ${late ? `<p class="meta">오늘 복습할 것이 ${late}개 있습니다.</p>` : ''}</section>
-      <section class="card stats"><h2>데일리 트래커</h2>${calendar(log)}</section>
+      <section class="card stats"><h2>데일리 트래커${KEY}</h2>${calendar(log)}</section>
       <section class="card stats">${fold('joyo', '상용한자 진도', `unit ${UNIT_ALL}개`, () => rings('unit', joyoCells(), ['빈칸', '읽기'], selU, i => `unit${i}`))}</section>
       <section class="card stats">${fold('ilm', '일무따 진도', '60과', () => ilm ? rings('lesson', ilm.lessons, ['단어', '문장'], selL, i => `${i}과`) + '<p class="meta">퀴즈에서 한 번에 맞혔거나 「외움」을 누른 것을 셉니다.</p>' : '<p class="meta">일무따 진도를 불러오는 중입니다.</p>')}</section>
       <section class="card stats">${fold('etc', '그 밖의 진도', '', () => `${row('생활표현', known('life', BOOKS.blank), WORDS.life.length, pct(known('life', BOOKS.blank), WORDS.life.length))}
