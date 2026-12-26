@@ -184,6 +184,12 @@ function dayLog() {
   const r = read(dayKey(), null);
   return r && r.d === today() ? { ...r, ids: r.ids.filter(id => cur().known.has(id)) } : { d: today(), ids: [] };
 }
+/* 오늘 퀴즈에서 푼 단어 — 틀려도 진도에 센다. 맞힌 것은 dayLog, 틀린 것까지는 day.tried = { d: 날, ids: ['단계 퀴즈종류 단어'] }. 같은 단어는 하루에 한 번만 센다 */
+const triedAll = () => { const r = read('day.tried', null); return r?.d === today() ? r.ids : []; };
+function wentToday(lv, k) {
+  const r = read(`day.${lv}.${k}`, null), p = `${lv} ${k} `;
+  return new Set([...(r?.d === today() ? r.ids.filter(id => BOOKS[k].known.has(id)) : []), ...triedAll().filter(x => x.startsWith(p)).map(x => x.slice(p.length))]);
+}
 function pool() {
   const all = quizWords().filter(w => !onlyMarks || marks.has(w.id));
   const fresh = bySet() ? (lateOn ? latePick() : planWords(kind())).filter(w => !cur().known.has(w.id)) : all.filter(w => !cur().known.has(w.id));
@@ -276,12 +282,15 @@ function answer(id) {
   picked = id;
   const w = deck[0], b = cur(), again = b.known.has(w.id);
   if (w.g.unit && !seen.has(w.id)) { seen.add(w.id); write('seen', [...seen]); }
+  const quiz = !again && !reviewing(), first = quiz && !wentToday(level, kind()).has(w.id);
+  if (first) { write('day.tried', { d: today(), ids: [...triedAll(), `${level} ${kind()} ${w.id}`] }); track(level + b.suffix); }
   if (id === w.id) {
     const s = again ? (b.rev[w.id]?.s ?? 0) + 1 : 0;
     learn(b, w.id, s);
-    if (!again && !reviewing()) { markDay(); const log = dayLog(); if (!log.ids.includes(w.id)) { log.ids.push(w.id); track(level + b.suffix); } write(dayKey(), log); }
+    if (quiz) { const log = dayLog(); if (!log.ids.includes(w.id)) log.ids.push(w.id); write(dayKey(), log); }
     else track('rev');
   } else if (again) forget(b, w.id);
+  if (quiz) markDay();
   render(); $('.go')?.focus({ preventScroll: true });
   if (window.speechSynthesis && (!pickVoice() || voice)) saySentence(w, true);   // 답을 고르면 문장 전체를 읽는다. 음성이 없는 기기에서는 조용히 넘어간다
 }
@@ -353,7 +362,7 @@ function spread(groups, k, n) {
 }
 const planWords = k => spread(quizGroups(), k, Math.max(QUIZ_DAY, daySet().upto?.[k] || 0));
 const latePick = () => { const gs = [...new Set(lateWords().map(w => w.g))], k = kind(), un = w => !BOOKS[k].known.has(w.id); return spread(gs, k, lateWords().filter(w => !un(w)).length + QUIZ_MORE).filter(un); };
-const quizDone = k => { const ws = setWords(k); return ws.filter(w => BOOKS[k].known.has(w.id)).length >= Math.min(QUIZ_DAY, ws.length); };
+const quizDone = k => { const ws = setWords(k), went = wentToday('joyo', k); return ws.filter(w => BOOKS[k].known.has(w.id) || went.has(w.id)).length >= Math.min(QUIZ_DAY, ws.length); };
 /* 오늘 학습과 두 퀴즈의 하루 분량을 모두 마쳤으면 하루 기록에 적는다 (달력의 ✓) */
 function markDay() {
   if (!daySet().done || !quizDone('blank') || !quizDone('read')) return;
@@ -390,9 +399,9 @@ function topBar(n, goal, u, what) {
   return `<div class="bar"><h2 class="mode">${STEP[step]}</h2><span class="gap"></span><span class="meta today">오늘 <b>${n}</b> / ${goal}${tail}</span><span class="meta today">unit${u} <b>${on}</b> / ${all.length}${tail}</span></div>
     <div class="gauge ${n > goal ? 'over' : ''}"><i style="width:${goal ? Math.min(100, n / goal * 100) : 0}%"></i></div>${unitPick()}`;
 }
-/* 오늘 한 것 = 오늘 세트에서 외운 것 + 세트 밖에서 오늘 외운 것(unit 을 골라 풀거나 지난 단어를 푼 것) */
+/* 오늘 한 것 = 오늘 세트에서 외운 것 + 오늘 푼 나머지(틀린 단어 · unit 을 골라 푼 단어 · 지난 단어) */
 const didHan = () => { const s = daySet(), on = [...s.ks, ...s.add].filter(k => han.has(k)); return new Set([...on, ...hanLog().ids]).size; };
-const didQuiz = k => new Set([...setWords(k).filter(w => BOOKS[k].known.has(w.id)).map(w => w.id), ...dayLog().ids]).size;
+const didQuiz = k => new Set([...setWords(k).filter(w => BOOKS[k].known.has(w.id)).map(w => w.id), ...wentToday('joyo', k)]).size;
 const hanPassed = () => { const l = read('day.hanrev', null); return l?.d === today() ? l.ids : []; };   // 오늘 복습에서 통과한 한자
 /* 복습 칸의 빈칸 · 읽기 · 한자 고르기 */
 const revSeg = () => `<div class="seg" role="group" aria-label="복습 종류">${[['han', '한자', hanDue().length], ['blank', '빈칸', dueIn('blank')], ['read', '읽기', dueIn('read')]].map(([k, n, c]) =>
@@ -437,7 +446,7 @@ function cardView() {
     const plan = revPlan().plan, mine = l => l.filter(x => x.startsWith(kind() + ' ')).map(x => BY[x.slice(kind().length + 1)]).filter(x => x && inUnit(x) && (!onlyMarks || marks.has(x.id))).length;
     return topBar(Math.max(0, mine(plan) - left), mine(plan.slice(0, REV_DAY)) || mine(plan), w?.g.unit, kind());   // 「더 하기」로 늘린 몫은 초과로 센다
   };
-  const bar = `${level === 'joyo' ? joyoTop() : `<div class="stat"><span>오늘 <b>${dayLog().ids.length}</b>개</span>${left ? `<span>복습 <b>${left}</b></span>` : ''}<span class="r">외움 <b>${kn}</b> / ${all.length}</span></div>`}
+  const bar = `${level === 'joyo' ? joyoTop() : `<div class="stat"><span>오늘 <b>${wentToday(level, kind()).size}</b>개</span>${left ? `<span>복습 <b>${left}</b></span>` : ''}<span class="r">외움 <b>${kn}</b> / ${all.length}</span></div>`}
     <div class="bar">${rv ? revSeg() : canRead() ? `<div class="seg" role="group" aria-label="퀴즈 종류">${seg('blank', '빈칸')}${seg('read', '읽기')}</div>` : ''}<span class="gap"></span>${set || rv ? '' : gradePick()}
     <button class="pill" data-act="onlymarks" aria-pressed="${onlyMarks}">책갈피만</button>
     <button class="pill" data-act="shuffle">${ICON.mix}셔플</button></div>`;

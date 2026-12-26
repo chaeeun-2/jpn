@@ -70,7 +70,8 @@ function makeILM() {
   function choose(id) {
     if (picked || !q) return;
     picked = id; const n = queue.shift();
-    if (id === Q.answer(q)) { right++; track('ilm'); if (!n.again) { first++; miss.delete(n.it.id); okd.add(n.it.id); } }
+    if (!n.again) { right++; track('ilm'); }               // 틀려도 푼 것으로 센다. 다시 나온 문제는 또 세지 않는다
+    if (id === Q.answer(q)) { if (!n.again) { first++; miss.delete(n.it.id); okd.add(n.it.id); } }
     else { if (!n.again) wrong.push({ it: n.it, t: n.t }); miss.add(n.it.id); okd.delete(n.it.id); queue.push({ ...n, again: true }); }
     write('ilm.miss', [...miss]); write('ilm.ok', [...okd]); draw(); $('.go')?.focus({ preventScroll: true });
   }
