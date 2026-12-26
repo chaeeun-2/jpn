@@ -111,7 +111,7 @@ function split(w) {
 const sayWord = w => say(kana(w.w));
 function saySentence(w, full) {
   const [a, b, c] = split(w);
-  full ? say(plain(a) + kana(b) + plain(c)) : say(plain(a), plain(c));
+  say(plain(a) + (full ? kana(b) : 'なになに') + plain(c));
 }
 
 /* ── 카드 ── */
@@ -229,6 +229,7 @@ function answer(id) {
     note = again ? '오답. 못 외운 단어로 돌아갔습니다.' : '오답. 이 단어는 뒤에서 다시 나옵니다.';
   }
   render(); $('.go')?.focus({ preventScroll: true });
+  if (window.speechSynthesis && (!pickVoice() || voice)) saySentence(w, true);   // 답을 고르면 문장 전체를 읽는다. 음성이 없는 기기에서는 조용히 넘어간다
 }
 function next() {
   const w = deck.shift();
@@ -388,7 +389,7 @@ const ACT = {
   more() { const log = dayLog(); log.extra += GOAL(level); write(dayKey(), log); deal(); render(); },
   sayword: (v, id) => sayWord(BY[id]),
   sayfull: (v, id) => saySentence(BY[id], true),
-  saysent: (v, id) => saySentence(BY[id], !!picked)    // 풀기 전에는 빈칸을 읽지 않는다
+  saysent: (v, id) => saySentence(BY[id], !!picked)    // 풀기 전에는 답 자리를 「なになに」로 읽는다
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
