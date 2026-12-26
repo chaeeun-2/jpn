@@ -31,12 +31,12 @@ function makeSTAT() {
     const start = first / 864e5, days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), cells = [];
     for (let i = 0; i < f.getUTCDay(); i++) cells.push('<span></span>');
     for (let i = 0; i < days; i++) {
-      const d = start + i, r = log[d] || {}, n = solved(r), lv = n >= 40 ? 3 : n >= 20 ? 2 : n || r.heard ? 1 : 0;
-      cells.push(`<button data-act="stat" data-v="day" data-id="${d}" class="l${lv}" ${d > today() ? 'disabled' : ''} ${d === today() ? 'aria-current="date"' : ''} aria-pressed="${d === sel}" aria-label="${name(d)}, 학습 ${n}개${both(r) ? ', 하루 분량 완료' : ''}"><span>${i + 1}</span><small>${both(r) ? '✓' : n || ''}</small></button>`);
+      const d = start + i, r = log[d] || {}, n = solved(r), lv = n > 100 ? 4 : n >= 40 ? 3 : n >= 20 ? 2 : n || r.heard ? 1 : 0;
+      cells.push(`<button data-act="stat" data-v="day" data-id="${d}" class="l${lv}" ${d > today() ? 'disabled' : ''} ${d === today() ? 'aria-current="date"' : ''} aria-pressed="${d === sel}" aria-label="${name(d)}, 학습 ${n}개${lv === 4 ? ', 100개 초과' : ''}${both(r) ? ', 하루 분량 완료' : ''}"><span>${i + 1}</span><small>${both(r) ? '✓' : n || ''}</small></button>`);
     }
     return `<div class="calhead"><button class="icon" data-act="stat" data-v="move" data-id="1" aria-label="지난달">${ARROW('M14.500 6l-6 6 6 6')}</button><b>${y}년 ${m + 1}월</b><button class="icon" data-act="stat" data-v="move" data-id="-1" aria-label="다음 달" ${back ? '' : 'disabled'}>${ARROW('M9.500 6l6 6-6 6')}</button></div>
       <div class="cal">${[...'일월화수목금토'].map(x => `<i>${x}</i>`).join('')}${cells.join('')}</div>${detail(log)}
-      <p class="key"><span class="l1"></span>1개부터 <span class="l2"></span>20개부터 <span class="l3"></span>40개부터<span class="r">✓ 하루 분량 완료</span></p>`;
+      <p class="key"><span class="l1"></span>1개~ <span class="l2"></span>20개~ <span class="l3"></span>40개~ <span class="l4"></span>100개 초과<span class="r">✓ 하루 분량 완료</span></p>`;
   }
   const ARROW = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 

@@ -1,7 +1,7 @@
 :root{
   color-scheme:light;
   --bg:#E8EEF0; --card:#FCFEFD; --ink:#17222E; --sub:#566572; --line:#CBD6DA;
-  --grid:#8FBBA2; --red:#CF3522; --ok:#35B870; --low:#EDBB2B; --ok-text:#20935A; --on:#1F7355; --kun:#6A4594; --press:#DCE5E8;
+  --grid:#8FBBA2; --red:#CF3522; --ok:#35B870; --low:#EDBB2B; --rainbow:#F0564A,#F79A3B,#F2CF3F,#45BE78,#3F9BEA,#7A6BE6,#C45FD0; --ok-text:#20935A; --on:#1F7355; --kun:#6A4594; --press:#DCE5E8;
   --mincho:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
   --gothic:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif;
 }
@@ -168,7 +168,7 @@ p.more{text-align:center;padding:14px}
 .prog{padding:6px 0} .prog p{display:flex;justify-content:space-between;font-size:14px;color:var(--sub)} .prog p>:first-child{color:var(--ink)} .prog b{color:var(--ink);font-size:16px}
 .prog em{font-style:normal;display:inline-block;min-width:44px;text-align:right;margin-left:6px;white-space:nowrap}
 .prog .gauge{height:6px;border-radius:3px;margin:4px 0 0} .prog .gauge i{border-radius:3px}
-.gauge.low i{background:var(--low)} .gauge.over i{background:linear-gradient(90deg,#F0564A,#F79A3B,#F2CF3F,#45BE78,#3F9BEA,#7A6BE6,#C45FD0)}
+.gauge.low i{background:var(--low)} .gauge.over i{background:linear-gradient(90deg,var(--rainbow))}
 .tiles{display:grid;grid-template-columns:repeat(5,1fr);margin:10px 0 4px;padding-top:10px;border-top:1px solid var(--line);text-align:center}
 .tiles b{display:block;font-size:20px;line-height:1.3} .tiles span{font-size:12px;color:var(--sub)}
 .stats>.meta{font-size:13px;margin-top:8px}
@@ -180,6 +180,7 @@ p.more{text-align:center;padding:14px}
 .cal button::before,.key span:not(.r){background:var(--ok)}
 .cal button::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:8px;opacity:0}
 .cal .l1::before,.key .l1{opacity:.2!important} .cal .l2::before,.key .l2{opacity:.45!important} .cal .l3::before,.key .l3{opacity:.75!important}
+.cal .l4::before,.key span.l4:not(.r){background:linear-gradient(135deg,var(--rainbow));opacity:.6!important} .cal .l4{font-weight:700}
 .cal [aria-current] span{font-weight:700;text-decoration:underline;text-underline-offset:3px} .cal [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
 .day{font-size:14px;margin-top:12px;display:flex;flex-wrap:wrap;gap:2px 12px} .day b{width:100%} .day span{color:var(--sub)}
 .key{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--sub);margin-top:10px} .key span:not(.r){width:12px;height:12px;border-radius:3px} .key span:not(.r):not(:first-child){margin-left:6px} .key .r{margin-left:auto}
