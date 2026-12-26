@@ -212,3 +212,5 @@ p.more{text-align:center;padding:14px}
 .hanlist{font-size:28px;letter-spacing:4px}
 .group h2 .know{flex:none;margin:0 -2px 0 auto;font-weight:400}
 .know{white-space:nowrap} .know[aria-pressed=true],.deck .hango[aria-pressed=true]{border-color:var(--ok);color:var(--ok-text);font-weight:700}
+.hanveil{width:100%;min-height:150px;border:1px dashed var(--line);border-radius:12px;color:var(--sub);font-size:16px}
+.deck.two .hango{margin:0} .deck.two{gap:10px}

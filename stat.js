@@ -56,13 +56,13 @@ function makeSTAT() {
   }
 
   function draw() {
-    const log = read('log', {}), d = log[today()] || {}, n = streak(log), late = LEVELS.reduce((s, l) => s + Object.values(BOOKS).reduce((t, b) => t + WORDS[l].filter(w => b.known.has(w.id) && b.rev[w.id]?.d <= today()).length, 0), 0);
+    const log = read('log', {}), d = log[today()] || {}, n = streak(log), late = todayDue().length + hanDue().length + LEVELS.filter(l => l !== 'joyo').reduce((s, l) => s + Object.values(BOOKS).reduce((t, b) => t + WORDS[l].filter(w => b.known.has(w.id) && b.rev[w.id]?.d <= today()).length, 0), 0);
     const ilm = ILM.progress(), known = (l, b, f = () => true) => WORDS[l].filter(w => f(w) && b.known.has(w.id)).length;
     const extra = ['life', 'exam'].map(l => [JPN[l].name, sum(d, l, l + 'R')]).concat([['일무따 퀴즈', d.ilm || 0], ['복습', d.rev || 0], ['들은 문장', d.heard || 0]]);
     $('#main').innerHTML = `<section class="card stats"><h2>오늘 <span>${n ? `${n}일째 이어서` : ''}</span></h2>
         ${row('상용한자 학습', setGroups().filter(x => han.has(x.kanji)).length, setGroups().length)}${[['blank', '빈칸'], ['read', '읽기']].map(([k, t]) => { const w = setWords(k); return row('상용한자 ' + t, w.filter(x => BOOKS[k].known.has(x.id)).length, w.length); }).join('')}${row('일무따 외움', d.ilmk || 0, DAILY)}
         <div class="tiles">${extra.map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
-        ${late ? `<p class="meta">지금 복습할 단어가 ${late}개 있습니다.</p>` : ''}</section>
+        ${late ? `<p class="meta">오늘 복습할 것이 ${late}개 있습니다.</p>` : ''}</section>
       <section class="card stats"><h2>데일리 트래커</h2>${calendar(log)}</section>
       <section class="card stats">${fold('joyo', '상용한자 진도', `unit ${UNIT_ALL}개`, () => rings('unit', joyoCells(), ['빈칸', '읽기'], selU, i => `unit${i}`))}</section>
       <section class="card stats">${fold('ilm', '일무따 진도', '60과', () => ilm ? rings('lesson', ilm.lessons, ['단어', '문장'], selL, i => `${i}과`) + '<p class="meta">퀴즈에서 한 번에 맞혔거나 「외움」을 누른 것을 셉니다.</p>' : '<p class="meta">일무따 진도를 불러오는 중입니다.</p>')}</section>
