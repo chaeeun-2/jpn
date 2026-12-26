@@ -146,6 +146,8 @@ function saySentence(w, full) {
 }
 
 /* ── 카드 ── */
+/* 「외움」 단추의 글자는 카드 · 리스트 · 일무따가 모두 이것을 쓴다. 색은 style.css 의 [aria-pressed] */
+function knowText(on) { return on ? '외움 ✓' : '외움'; }
 const quizWords = () => kind() === 'read' ? words().filter(w => w.w.includes('[')) : words();   // 가나뿐인 단어는 읽기를 묻지 않는다
 
 /* 상용한자의 하루 분량은 그날 학습하는 한자(daySet)의 단어 전부다. unit 을 고르면 분량 없이 그 unit 을 푼다. 다른 단계에는 분량이 없다 */
@@ -340,7 +342,7 @@ function studyView() {
   const move = (v, label, d) => `<button class="icon" data-act="hanmove" data-v="${v}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></button>`;
   return bar + `<section class="card study"><p class="meta">${set.indexOf(g) + 1} / ${set.length}</p><div class="hanja" lang="ja">${g.kanji}</div><h2>${g.hunum}</h2>
       ${line('on', '음독', 't-on')}${line('kun', '훈독', 't-kun')}</section>
-    <div class="deck">${move(-1, '앞 한자', 'M14.500 6l-6 6 6 6')}<button class="go hango ${han.has(g.kanji) ? 'done' : ''}" data-act="han" data-id="${g.kanji}" aria-pressed="${han.has(g.kanji)}">${han.has(g.kanji) ? '외움 취소' : '외움'}</button>${move(1, '다음 한자', 'M9.500 6l6 6-6 6')}</div>`;
+    <div class="deck">${move(-1, '앞 한자', 'M14.500 6l-6 6 6 6')}<button class="know hango" data-act="han" data-id="${g.kanji}" aria-pressed="${han.has(g.kanji)}">${knowText(han.has(g.kanji))}</button>${move(1, '다음 한자', 'M9.500 6l6 6-6 6')}</div>`;
 }
 
 function cardView() {
@@ -405,13 +407,13 @@ function fillList() {
     if (!inPick(g)) return '';
     const ws = g.words.filter(w => FILTERS[filter][1](w) && w.hay.includes(q));
     if (!ws.length) return '';
-    return `<section class="group"><h2>${g.kanji ? `<span class="kan" lang="ja"><span>${g.kanji}</span></span>` : ''}<span>${g.hunum || g.title}<span class="meta">${readings(g)}</span></span>${level === 'joyo' ? `<button class="know" data-act="hanlist" data-id="${g.kanji}" aria-pressed="${han.has(g.kanji)}" aria-label="한자 ${g.kanji} 외움">외움</button>` : ''}</h2>
+    return `<section class="group"><h2>${g.kanji ? `<span class="kan" lang="ja"><span>${g.kanji}</span></span>` : ''}<span>${g.hunum || g.title}<span class="meta">${readings(g)}</span></span>${level === 'joyo' ? `<button class="know" data-act="hanlist" data-id="${g.kanji}" aria-pressed="${han.has(g.kanji)}" aria-label="한자 ${g.kanji} 외움">${knowText(han.has(g.kanji))}</button>` : ''}</h2>
       ${ws.map(w => {
         const [a, b, c] = split(w), op = opened.has(w.id);
         return `<div class="item"><div class="line">
           <button class="open" data-act="open" data-id="${w.id}" aria-expanded="${op}"><span class="w" lang="ja">${ruby(w.w)}</span><span class="ko">${w.type ? `<span class="${typeCls[w.type]}">${w.type}</span> ` : ''}${w.ko}${BOOKS.read.known.has(w.id) ? ' <span class="readok">읽기 ✓</span>' : ''}</span></button>
           ${soundBtn('sayword', w.id, '단어 듣기')}${markBtn(w)}
-          <button class="know" data-act="know" data-id="${w.id}" aria-pressed="${known.has(w.id)}">외움</button></div>
+          <button class="know" data-act="know" data-id="${w.id}" aria-pressed="${known.has(w.id)}">${knowText(known.has(w.id))}</button></div>
           ${op ? `<div class="exa"><div class="row"><span class="sent" lang="ja">${ruby(a)}<b>${ruby(b)}</b>${ruby(c)}</span>${soundBtn('sayfull', w.id, '예문 듣기')}</div><p class="ko">${w.exko}</p></div>` : ''}</div>`;
       }).join('')}</section>`;
   }).join('');

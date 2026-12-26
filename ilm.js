@@ -261,7 +261,7 @@ function makeILM() {
       <button class="icon" data-act="ilm" data-v="prev" aria-label="앞 문장">${IC.prev}</button>
       <button class="big" id="ilmplay" data-act="ilm" data-v="play"></button>
       <button class="icon" data-act="ilm" data-v="next" aria-label="다음 문장">${IC.next}</button>
-      <button class="know" data-act="ilm" data-v="know" data-id="${it.id}" aria-pressed="${done.has(it.id)}">외움</button></div>`;
+      <button class="know" data-act="ilm" data-v="know" data-id="${it.id}" aria-pressed="${done.has(it.id)}">${knowText(done.has(it.id))}</button></div>`;
   }
   function paintPlay() {
     const b = $('#ilmplay'), on = playing && !single;
@@ -301,7 +301,7 @@ function makeILM() {
       return `<section class="group ilm"><h2><span>${h ? `<span lang="ja">${h[0].map(ruby).join('<br>')}</span>` : label(g.it)}<span class="meta">${wide ? g.it.l.no + '과 ' : ''}${h ? h[1].join('<br>') : ''}</span></span></h2>
       ${g.items.map(it => `<div class="item" id="i${it.id}"><div class="line">
         <button class="open" data-act="ilm" data-v="from" data-id="${it.id}" aria-label="여기부터 이어 듣기: ${plain(it.j)}">${it.who ? `<span class="who" lang="ja">${plain(it.who)}</span>` : ''}<span class="w" lang="ja">${ruby(it.j)}</span><span class="ko">${it.m}</span></button>
-        ${snd(it)}${mk(it)}<button class="know" data-act="ilm" data-v="know" data-id="${it.id}" aria-pressed="${done.has(it.id)}">외움</button></div></div>`).join('')}</section>`;
+        ${snd(it)}${mk(it)}<button class="know" data-act="ilm" data-v="know" data-id="${it.id}" aria-pressed="${done.has(it.id)}">${knowText(done.has(it.id))}</button></div></div>`).join('')}</section>`;
     }).join('') + (hit.length > show.length ? `<p class="meta more">${hit.length}개 가운데 300개만 보여 줍니다.</p>` : '') || `<div class="empty"><p>${q ? '검색 결과가 없습니다.' : '여기에 해당하는 문장이 없습니다.'}</p></div>`;
     paintRow();
   }
