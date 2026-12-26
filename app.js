@@ -150,7 +150,7 @@ function cardView() {
     <div class="top"><span class="ask">${w.ko}</span>${markBtn(w)}</div>
     <p class="sent" lang="ja">${ruby(a)}${slot}${ruby(c)}</p>
     <div class="row"><p>${w.exko}</p>${soundBtn('saysent', w.id, '예문 듣기')}</div>
-    ${picked ? `<p class="note" role="status">${ok ? '정답. 외운 단어로 옮겼습니다.' : '오답. 이 단어는 뒤에서 다시 나옵니다.'}</p>` : ''}
+    ${picked ? `<p class="note ${ok ? 'ok' : ''}" role="status">${ok ? '정답. 외운 단어로 옮겼습니다.' : '오답. 이 단어는 뒤에서 다시 나옵니다.'}</p>` : ''}
     ${picked ? `<div class="answer">${w.g.kanji ? `<div class="kan" lang="ja"><span>${w.g.kanji}</span></div>` : ''}
       <div><span class="w" lang="ja">${ruby(w.w)}</span>${w.type ? ` <span class="meta ${typeCls[w.type]}">${typeName[w.type]}</span>` : ''}
       <div class="meta">${w.g.hunum || w.g.title || ''}<br>${readings(w.g)}</div></div>
