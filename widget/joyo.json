@@ -1,0 +1,3367 @@
+[
+{
+"word": "一",
+"reading": "いち",
+"meaning": "일(숫자)"
+},
+{
+"word": "一日",
+"reading": "いちにち",
+"meaning": "하루"
+},
+{
+"word": "一番",
+"reading": "いちばん",
+"meaning": "첫째, 제일"
+},
+{
+"word": "一度",
+"reading": "いちど",
+"meaning": "한번"
+},
+{
+"word": "一戸建て",
+"reading": "いっこだて",
+"meaning": "단독주택"
+},
+{
+"word": "均一",
+"reading": "きんいつ",
+"meaning": "균일"
+},
+{
+"word": "統一",
+"reading": "とういつ",
+"meaning": "통일"
+},
+{
+"word": "唯一",
+"reading": "ゆいいつ",
+"meaning": "유일"
+},
+{
+"word": "一つ",
+"reading": "ひとつ",
+"meaning": "하나, 한 개"
+},
+{
+"word": "一口",
+"reading": "ひとくち",
+"meaning": "한 입"
+},
+{
+"word": "一言",
+"reading": "ひとこと",
+"meaning": "한마디"
+},
+{
+"word": "一人",
+"reading": "ひとり",
+"meaning": "한 사람"
+},
+{
+"word": "一日",
+"reading": "ついたち",
+"meaning": "1일(날짜)"
+},
+{
+"word": "二",
+"reading": "に",
+"meaning": "이(숫자)"
+},
+{
+"word": "二冊",
+"reading": "にさつ",
+"meaning": "두 권"
+},
+{
+"word": "二台",
+"reading": "にだい",
+"meaning": "두 대"
+},
+{
+"word": "二倍",
+"reading": "にばい",
+"meaning": "두 배"
+},
+{
+"word": "二つ",
+"reading": "ふたつ",
+"meaning": "둘, 두 개"
+},
+{
+"word": "二人",
+"reading": "ふたり",
+"meaning": "두 사람"
+},
+{
+"word": "二重",
+"reading": "ふたえ",
+"meaning": "이중, 두 겹"
+},
+{
+"word": "二日",
+"reading": "ふつか",
+"meaning": "이틀, 2일(날짜)"
+},
+{
+"word": "三",
+"reading": "さん",
+"meaning": "삼(숫자)"
+},
+{
+"word": "三角",
+"reading": "さんかく",
+"meaning": "삼각"
+},
+{
+"word": "三月",
+"reading": "さんがつ",
+"meaning": "3월"
+},
+{
+"word": "三人",
+"reading": "さんにん",
+"meaning": "세 사람"
+},
+{
+"word": "三分",
+"reading": "さんぷん",
+"meaning": "3분"
+},
+{
+"word": "三つ",
+"reading": "みっつ",
+"meaning": "셋, 세 개"
+},
+{
+"word": "三日",
+"reading": "みっか",
+"meaning": "3일(날짜)"
+},
+{
+"word": "三日月",
+"reading": "みかづき",
+"meaning": "초승달"
+},
+{
+"word": "四",
+"reading": "し",
+"meaning": "사(숫자)"
+},
+{
+"word": "四角",
+"reading": "しかく",
+"meaning": "사각"
+},
+{
+"word": "四月",
+"reading": "しがつ",
+"meaning": "4월"
+},
+{
+"word": "四季",
+"reading": "しき",
+"meaning": "사계"
+},
+{
+"word": "四",
+"reading": "よん",
+"meaning": "사(숫자)"
+},
+{
+"word": "四つ",
+"reading": "よっつ",
+"meaning": "넷, 네 개"
+},
+{
+"word": "四時",
+"reading": "よじ",
+"meaning": "4시"
+},
+{
+"word": "四つ角",
+"reading": "よつかど",
+"meaning": "사거리"
+},
+{
+"word": "五",
+"reading": "ご",
+"meaning": "오(숫자)"
+},
+{
+"word": "五月",
+"reading": "ごがつ",
+"meaning": "5월"
+},
+{
+"word": "五人",
+"reading": "ごにん",
+"meaning": "다섯 사람"
+},
+{
+"word": "五本",
+"reading": "ごほん",
+"meaning": "다섯 병"
+},
+{
+"word": "五輪",
+"reading": "ごりん",
+"meaning": "올림픽"
+},
+{
+"word": "五つ",
+"reading": "いつつ",
+"meaning": "다섯, 다섯 개"
+},
+{
+"word": "五日",
+"reading": "いつか",
+"meaning": "5일(날짜)"
+},
+{
+"word": "六",
+"reading": "ろく",
+"meaning": "육(숫자)"
+},
+{
+"word": "六月",
+"reading": "ろくがつ",
+"meaning": "6월"
+},
+{
+"word": "六時",
+"reading": "ろくじ",
+"meaning": "6시"
+},
+{
+"word": "六個",
+"reading": "ろっこ",
+"meaning": "여섯 개"
+},
+{
+"word": "六つ",
+"reading": "むっつ",
+"meaning": "여섯, 여섯 개"
+},
+{
+"word": "六日",
+"reading": "むいか",
+"meaning": "6일(날짜)"
+},
+{
+"word": "七",
+"reading": "しち",
+"meaning": "칠(숫자)"
+},
+{
+"word": "七月",
+"reading": "しちがつ",
+"meaning": "7월"
+},
+{
+"word": "七時",
+"reading": "しちじ",
+"meaning": "7시"
+},
+{
+"word": "七人",
+"reading": "しちにん",
+"meaning": "일곱 사람"
+},
+{
+"word": "七",
+"reading": "なな",
+"meaning": "칠(숫자)"
+},
+{
+"word": "七色",
+"reading": "なないろ",
+"meaning": "일곱 가지 색"
+},
+{
+"word": "七つ",
+"reading": "ななつ",
+"meaning": "일곱, 일곱 개"
+},
+{
+"word": "七日",
+"reading": "なのか",
+"meaning": "7일(날짜)"
+},
+{
+"word": "八",
+"reading": "はち",
+"meaning": "팔(숫자)"
+},
+{
+"word": "八月",
+"reading": "はちがつ",
+"meaning": "8월"
+},
+{
+"word": "八時",
+"reading": "はちじ",
+"meaning": "8시"
+},
+{
+"word": "八百",
+"reading": "はっぴゃく",
+"meaning": "팔백(숫자)"
+},
+{
+"word": "八つ",
+"reading": "やっつ",
+"meaning": "여덟, 여덟 개"
+},
+{
+"word": "八日",
+"reading": "ようか",
+"meaning": "8일(날짜)"
+},
+{
+"word": "八百屋",
+"reading": "やおや",
+"meaning": "야채가게"
+},
+{
+"word": "九",
+"reading": "きゅう",
+"meaning": "구(숫자)"
+},
+{
+"word": "九",
+"reading": "く",
+"meaning": "구(숫자)"
+},
+{
+"word": "九州",
+"reading": "きゅうしゅう",
+"meaning": "큐슈(일본지명)"
+},
+{
+"word": "九人",
+"reading": "きゅうにん",
+"meaning": "아홉 사람"
+},
+{
+"word": "九月",
+"reading": "くがつ",
+"meaning": "9월"
+},
+{
+"word": "九時",
+"reading": "くじ",
+"meaning": "9시"
+},
+{
+"word": "九つ",
+"reading": "ここのつ",
+"meaning": "아홉, 아홉 개"
+},
+{
+"word": "九日",
+"reading": "ここのか",
+"meaning": "9일(날짜)"
+},
+{
+"word": "十",
+"reading": "じゅう",
+"meaning": "십(숫자)"
+},
+{
+"word": "十月",
+"reading": "じゅうがつ",
+"meaning": "10월"
+},
+{
+"word": "十時",
+"reading": "じゅうじ",
+"meaning": "10시"
+},
+{
+"word": "十年",
+"reading": "じゅうねん",
+"meaning": "10년"
+},
+{
+"word": "十分だ",
+"reading": "じゅうぶんだ",
+"meaning": "충분하다"
+},
+{
+"word": "十分",
+"reading": "じゅっぷん",
+"meaning": "10분"
+},
+{
+"word": "十分",
+"reading": "じっぷん",
+"meaning": "10분"
+},
+{
+"word": "十",
+"reading": "とお",
+"meaning": "열, 열 개"
+},
+{
+"word": "十日",
+"reading": "とおか",
+"meaning": "10일(날짜)"
+},
+{
+"word": "十人十色",
+"reading": "じゅうにんといろ",
+"meaning": "각인각색"
+},
+{
+"word": "百",
+"reading": "ひゃく",
+"meaning": "백(숫자)"
+},
+{
+"word": "三百",
+"reading": "さんびゃく",
+"meaning": "삼백(숫자)"
+},
+{
+"word": "百歳",
+"reading": "ひゃくさい",
+"meaning": "100살"
+},
+{
+"word": "百年",
+"reading": "ひゃくねん",
+"meaning": "100년"
+},
+{
+"word": "千",
+"reading": "せん",
+"meaning": "천(숫자)"
+},
+{
+"word": "三千",
+"reading": "さんぜん",
+"meaning": "삼천(숫자)"
+},
+{
+"word": "千円",
+"reading": "せんえん",
+"meaning": "1000엔"
+},
+{
+"word": "千人",
+"reading": "せんにん",
+"meaning": "1000명"
+},
+{
+"word": "千葉県",
+"reading": "ちばけん",
+"meaning": "치바현(일본 지명)"
+},
+{
+"word": "年",
+"reading": "ねん",
+"meaning": "~년"
+},
+{
+"word": "学年",
+"reading": "がくねん",
+"meaning": "학년"
+},
+{
+"word": "去年",
+"reading": "きょねん",
+"meaning": "작년"
+},
+{
+"word": "来年",
+"reading": "らいねん",
+"meaning": "내년"
+},
+{
+"word": "年間",
+"reading": "ねんかん",
+"meaning": "연간"
+},
+{
+"word": "年",
+"reading": "とし",
+"meaning": "해, 나이"
+},
+{
+"word": "今年",
+"reading": "ことし",
+"meaning": "올해"
+},
+{
+"word": "年寄り",
+"reading": "としより",
+"meaning": "노인"
+},
+{
+"word": "毎年",
+"reading": "まいとし",
+"meaning": "매년"
+},
+{
+"word": "一月",
+"reading": "いちがつ",
+"meaning": "1월"
+},
+{
+"word": "正月",
+"reading": "しょうがつ",
+"meaning": "정월, 설"
+},
+{
+"word": "1ヶ月",
+"reading": "いっかげつ",
+"meaning": "1개월"
+},
+{
+"word": "今月",
+"reading": "こんげつ",
+"meaning": "이번 달"
+},
+{
+"word": "来月",
+"reading": "らいげつ",
+"meaning": "다음 달"
+},
+{
+"word": "月曜日",
+"reading": "げつようび",
+"meaning": "월요일"
+},
+{
+"word": "月",
+"reading": "つき",
+"meaning": "달"
+},
+{
+"word": "月日",
+"reading": "つきひ",
+"meaning": "날짜, 세월"
+},
+{
+"word": "毎月",
+"reading": "まいつき",
+"meaning": "매달"
+},
+{
+"word": "火曜日",
+"reading": "かようび",
+"meaning": "화요일"
+},
+{
+"word": "火山",
+"reading": "かざん",
+"meaning": "화산"
+},
+{
+"word": "火事",
+"reading": "かじ",
+"meaning": "화재"
+},
+{
+"word": "消火器",
+"reading": "しょうかき",
+"meaning": "소화기"
+},
+{
+"word": "火",
+"reading": "ひ",
+"meaning": "불"
+},
+{
+"word": "焚き火",
+"reading": "たきび",
+"meaning": "모닥불"
+},
+{
+"word": "花火",
+"reading": "はなび",
+"meaning": "불꽃놀이"
+},
+{
+"word": "火照る",
+"reading": "ほてる",
+"meaning": "화끈해지다, 달아오르다"
+},
+{
+"word": "水曜日",
+"reading": "すいようび",
+"meaning": "수요일"
+},
+{
+"word": "水泳",
+"reading": "すいえい",
+"meaning": "수영"
+},
+{
+"word": "香水",
+"reading": "こうすい",
+"meaning": "향수"
+},
+{
+"word": "水道",
+"reading": "すいどう",
+"meaning": "수도"
+},
+{
+"word": "水",
+"reading": "みず",
+"meaning": "물"
+},
+{
+"word": "水着",
+"reading": "みずぎ",
+"meaning": "수영복"
+},
+{
+"word": "鼻水",
+"reading": "はなみず",
+"meaning": "콧물"
+},
+{
+"word": "木曜日",
+"reading": "もくようび",
+"meaning": "목요일"
+},
+{
+"word": "木材",
+"reading": "もくざい",
+"meaning": "목재"
+},
+{
+"word": "土木",
+"reading": "どぼく",
+"meaning": "토목"
+},
+{
+"word": "大木",
+"reading": "たいぼく",
+"meaning": "거목, 큰나무"
+},
+{
+"word": "木",
+"reading": "き",
+"meaning": "나무"
+},
+{
+"word": "木々",
+"reading": "きぎ",
+"meaning": "나무들"
+},
+{
+"word": "並木",
+"reading": "なみき",
+"meaning": "가로수"
+},
+{
+"word": "木枯らし",
+"reading": "こがらし",
+"meaning": "초겨울의 찬 바람"
+},
+{
+"word": "金曜日",
+"reading": "きんようび",
+"meaning": "금요일"
+},
+{
+"word": "金色",
+"reading": "きんいろ",
+"meaning": "금색"
+},
+{
+"word": "金メダル",
+"reading": "きんメダル",
+"meaning": "금메달"
+},
+{
+"word": "現金",
+"reading": "げんきん",
+"meaning": "현금"
+},
+{
+"word": "料金",
+"reading": "りょうきん",
+"meaning": "요금"
+},
+{
+"word": "黄金",
+"reading": "おうごん",
+"meaning": "황금"
+},
+{
+"word": "お金",
+"reading": "おかね",
+"meaning": "돈, 금전"
+},
+{
+"word": "金持ち",
+"reading": "かねもち",
+"meaning": "부자"
+},
+{
+"word": "金づち",
+"reading": "かなづち",
+"meaning": "쇠망치"
+},
+{
+"word": "土地",
+"reading": "とち",
+"meaning": "토지"
+},
+{
+"word": "土曜日",
+"reading": "どようび",
+"meaning": "토요일"
+},
+{
+"word": "土台",
+"reading": "どだい",
+"meaning": "토대"
+},
+{
+"word": "粘土",
+"reading": "ねんど",
+"meaning": "점토"
+},
+{
+"word": "領土",
+"reading": "りょうど",
+"meaning": "영토"
+},
+{
+"word": "土",
+"reading": "つち",
+"meaning": "흙"
+},
+{
+"word": "日曜日",
+"reading": "にちようび",
+"meaning": "일요일"
+},
+{
+"word": "一日",
+"reading": "いちにち",
+"meaning": "하루"
+},
+{
+"word": "日記",
+"reading": "にっき",
+"meaning": "일기"
+},
+{
+"word": "先日",
+"reading": "せんじつ",
+"meaning": "요전(날)"
+},
+{
+"word": "平日",
+"reading": "へいじつ",
+"meaning": "평일"
+},
+{
+"word": "毎日",
+"reading": "まいにち",
+"meaning": "매일"
+},
+{
+"word": "一日",
+"reading": "ついたち",
+"meaning": "1일(날짜)"
+},
+{
+"word": "日",
+"reading": "ひ",
+"meaning": "날, 일"
+},
+{
+"word": "日々",
+"reading": "ひび",
+"meaning": "나날, 하루하루"
+},
+{
+"word": "生年月日",
+"reading": "せいねんがっぴ",
+"meaning": "생년월일"
+},
+{
+"word": "日付",
+"reading": "ひづけ",
+"meaning": "날짜"
+},
+{
+"word": "二日",
+"reading": "ふつか",
+"meaning": "2일(날짜)"
+},
+{
+"word": "5日",
+"reading": "いつか",
+"meaning": "5일(날짜)"
+},
+{
+"word": "大切だ",
+"reading": "たいせつだ",
+"meaning": "중요하다, 소중하다"
+},
+{
+"word": "大変だ",
+"reading": "たいへんだ",
+"meaning": "힘들다, 큰일이다"
+},
+{
+"word": "大学",
+"reading": "だいがく",
+"meaning": "대학교"
+},
+{
+"word": "大丈夫だ",
+"reading": "だいじょうぶだ",
+"meaning": "괜찮다"
+},
+{
+"word": "大好きだ",
+"reading": "だいすきだ",
+"meaning": "매우 좋아하다"
+},
+{
+"word": "大きい",
+"reading": "おおきい",
+"meaning": "크다"
+},
+{
+"word": "大きな",
+"reading": "おおきな",
+"meaning": "큰"
+},
+{
+"word": "大雨",
+"reading": "おおあめ",
+"meaning": "큰비, 호우"
+},
+{
+"word": "大勢",
+"reading": "おおぜい",
+"meaning": "많은 사람"
+},
+{
+"word": "大いに",
+"reading": "おおいに",
+"meaning": "대단히, 크게"
+},
+{
+"word": "大人",
+"reading": "おとな",
+"meaning": "어른, 성인"
+},
+{
+"word": "中学生",
+"reading": "ちゅうがくせい",
+"meaning": "중학생"
+},
+{
+"word": "中心",
+"reading": "ちゅうしん",
+"meaning": "중심"
+},
+{
+"word": "途中",
+"reading": "とちゅう",
+"meaning": "도중"
+},
+{
+"word": "一日中",
+"reading": "いちにちじゅう",
+"meaning": "하루 종일"
+},
+{
+"word": "世界中",
+"reading": "せかいじゅう",
+"meaning": "전 세계"
+},
+{
+"word": "中",
+"reading": "なか",
+"meaning": "가운데, 안"
+},
+{
+"word": "真ん中",
+"reading": "まんなか",
+"meaning": "한가운데"
+},
+{
+"word": "背中",
+"reading": "せなか",
+"meaning": "등"
+},
+{
+"word": "夜中",
+"reading": "よなか",
+"meaning": "한밤중"
+},
+{
+"word": "小学生",
+"reading": "しょうがくせい",
+"meaning": "초등학생"
+},
+{
+"word": "小学校",
+"reading": "しょうがっこう",
+"meaning": "초등학교"
+},
+{
+"word": "小説",
+"reading": "しょうせつ",
+"meaning": "소설"
+},
+{
+"word": "小さい",
+"reading": "ちいさい",
+"meaning": "작다"
+},
+{
+"word": "小さな",
+"reading": "ちいさな",
+"meaning": "작은"
+},
+{
+"word": "小麦",
+"reading": "こむぎ",
+"meaning": "밀"
+},
+{
+"word": "小指",
+"reading": "こゆび",
+"meaning": "새끼손가락"
+},
+{
+"word": "小倉あん",
+"reading": "おぐらあん",
+"meaning": "단팥, 팥소"
+},
+{
+"word": "以上",
+"reading": "いじょう",
+"meaning": "이상"
+},
+{
+"word": "屋上",
+"reading": "おくじょう",
+"meaning": "옥상"
+},
+{
+"word": "上下",
+"reading": "じょうげ",
+"meaning": "상하"
+},
+{
+"word": "上昇",
+"reading": "じょうしょう",
+"meaning": "상승"
+},
+{
+"word": "上手だ",
+"reading": "じょうずだ",
+"meaning": "잘하다, 능숙하다"
+},
+{
+"word": "上",
+"reading": "うえ",
+"meaning": "위"
+},
+{
+"word": "年上",
+"reading": "としうえ",
+"meaning": "연상"
+},
+{
+"word": "上がる",
+"reading": "あがる",
+"meaning": "올라가다"
+},
+{
+"word": "上げる",
+"reading": "あげる",
+"meaning": "올리다"
+},
+{
+"word": "上着",
+"reading": "うわぎ",
+"meaning": "겉옷"
+},
+{
+"word": "上半期",
+"reading": "かみはんき",
+"meaning": "상반기"
+},
+{
+"word": "上る",
+"reading": "のぼる",
+"meaning": "오르다"
+},
+{
+"word": "上す",
+"reading": "のぼす",
+"meaning": "올리다"
+},
+{
+"word": "上せる",
+"reading": "のぼせる",
+"meaning": "오르게 하다"
+},
+{
+"word": "地下鉄",
+"reading": "ちかてつ",
+"meaning": "지하철"
+},
+{
+"word": "天下",
+"reading": "てんか",
+"meaning": "천하"
+},
+{
+"word": "下旬",
+"reading": "げじゅん",
+"meaning": "하순"
+},
+{
+"word": "下水道",
+"reading": "げすいどう",
+"meaning": "하수도"
+},
+{
+"word": "上下",
+"reading": "じょうげ",
+"meaning": "상하"
+},
+{
+"word": "下",
+"reading": "した",
+"meaning": "아래"
+},
+{
+"word": "年下",
+"reading": "としした",
+"meaning": "연하"
+},
+{
+"word": "下半期",
+"reading": "しもはんき",
+"meaning": "하반기"
+},
+{
+"word": "下",
+"reading": "もと",
+"meaning": "아래, 슬하"
+},
+{
+"word": "下げる",
+"reading": "さげる",
+"meaning": "내리다"
+},
+{
+"word": "下がる",
+"reading": "さがる",
+"meaning": "내려가다"
+},
+{
+"word": "下りる",
+"reading": "おりる",
+"meaning": "내려오다"
+},
+{
+"word": "下ろす",
+"reading": "おろす",
+"meaning": "아래로 옮기다"
+},
+{
+"word": "下す",
+"reading": "くだす",
+"meaning": "(명령 등을) 내리다"
+},
+{
+"word": "下る",
+"reading": "くだる",
+"meaning": "(명령 등이) 내려지다"
+},
+{
+"word": "下手だ",
+"reading": "へただ",
+"meaning": "서투르다, 어설프다"
+},
+{
+"word": "右折",
+"reading": "うせつ",
+"meaning": "우회전"
+},
+{
+"word": "左右",
+"reading": "さゆう",
+"meaning": "좌우"
+},
+{
+"word": "右",
+"reading": "みぎ",
+"meaning": "오른쪽"
+},
+{
+"word": "右側",
+"reading": "みぎがわ",
+"meaning": "우측, 오른쪽"
+},
+{
+"word": "右手",
+"reading": "みぎて",
+"meaning": "오른손"
+},
+{
+"word": "左折",
+"reading": "させつ",
+"meaning": "좌회전"
+},
+{
+"word": "左右",
+"reading": "さゆう",
+"meaning": "좌우"
+},
+{
+"word": "左",
+"reading": "ひだり",
+"meaning": "왼쪽"
+},
+{
+"word": "左側",
+"reading": "ひだりがわ",
+"meaning": "좌측, 왼쪽"
+},
+{
+"word": "左足",
+"reading": "ひだりあし",
+"meaning": "왼쪽 다리"
+},
+{
+"word": "科目",
+"reading": "かもく",
+"meaning": "과목"
+},
+{
+"word": "注目",
+"reading": "ちゅうもく",
+"meaning": "주목"
+},
+{
+"word": "目的",
+"reading": "もくてき",
+"meaning": "목적"
+},
+{
+"word": "目標",
+"reading": "もくひょう",
+"meaning": "목표"
+},
+{
+"word": "目",
+"reading": "め",
+"meaning": "눈"
+},
+{
+"word": "目薬",
+"reading": "めぐすり",
+"meaning": "안약"
+},
+{
+"word": "回目",
+"reading": "かいめ",
+"meaning": "~회차, ~번째"
+},
+{
+"word": "年目",
+"reading": "ねんめ",
+"meaning": "~년차"
+},
+{
+"word": "人口",
+"reading": "じんこう",
+"meaning": "인구"
+},
+{
+"word": "口座",
+"reading": "こうざ",
+"meaning": "계좌"
+},
+{
+"word": "口頭",
+"reading": "こうとう",
+"meaning": "구두, 입으로 말함"
+},
+{
+"word": "口調",
+"reading": "くちょう",
+"meaning": "어조"
+},
+{
+"word": "口",
+"reading": "くち",
+"meaning": "입"
+},
+{
+"word": "入口",
+"reading": "いりぐち",
+"meaning": "입구"
+},
+{
+"word": "口紅",
+"reading": "くちべに",
+"meaning": "립스틱"
+},
+{
+"word": "無口",
+"reading": "むくち",
+"meaning": "과묵함"
+},
+{
+"word": "悪口",
+"reading": "わるぐち",
+"meaning": "욕, 나쁜 말"
+},
+{
+"word": "耳鼻科",
+"reading": "じびか",
+"meaning": "이비인후과"
+},
+{
+"word": "耳",
+"reading": "みみ",
+"meaning": "귀"
+},
+{
+"word": "耳たぶ",
+"reading": "みみたぶ",
+"meaning": "귓불"
+},
+{
+"word": "両耳",
+"reading": "りょうみみ",
+"meaning": "양쪽 귀"
+},
+{
+"word": "歌手",
+"reading": "かしゅ",
+"meaning": "가수"
+},
+{
+"word": "握手",
+"reading": "あくしゅ",
+"meaning": "악수"
+},
+{
+"word": "手段",
+"reading": "しゅだん",
+"meaning": "수단"
+},
+{
+"word": "手話",
+"reading": "しゅわ",
+"meaning": "수화"
+},
+{
+"word": "投手",
+"reading": "とうしゅ",
+"meaning": "투수"
+},
+{
+"word": "拍手",
+"reading": "はくしゅ",
+"meaning": "박수"
+},
+{
+"word": "手",
+"reading": "て",
+"meaning": "손"
+},
+{
+"word": "切手",
+"reading": "きって",
+"meaning": "수표, 우표"
+},
+{
+"word": "手紙",
+"reading": "てがみ",
+"meaning": "편지"
+},
+{
+"word": "手首",
+"reading": "てくび",
+"meaning": "손목"
+},
+{
+"word": "手袋",
+"reading": "てぶくろ",
+"meaning": "장갑"
+},
+{
+"word": "下手だ",
+"reading": "へただ",
+"meaning": "서투르다, 어설프다"
+},
+{
+"word": "上手い",
+"reading": "うまい",
+"meaning": "잘하다"
+},
+{
+"word": "上手だ",
+"reading": "じょうずだ",
+"meaning": "잘하다"
+},
+{
+"word": "足",
+"reading": "そく",
+"meaning": "~켤레"
+},
+{
+"word": "遠足",
+"reading": "えんそく",
+"meaning": "소풍"
+},
+{
+"word": "不足",
+"reading": "ふそく",
+"meaning": "부족"
+},
+{
+"word": "満足",
+"reading": "まんぞく",
+"meaning": "만족"
+},
+{
+"word": "足",
+"reading": "あし",
+"meaning": "발"
+},
+{
+"word": "足す",
+"reading": "たす",
+"meaning": "더하다"
+},
+{
+"word": "足りる",
+"reading": "たりる",
+"meaning": "족하다, 충분하다"
+},
+{
+"word": "足りない",
+"reading": "たりない",
+"meaning": "모자라다, 부족하다"
+},
+{
+"word": "足る",
+"reading": "たる",
+"meaning": "만족하다"
+},
+{
+"word": "足袋",
+"reading": "たび",
+"meaning": "일본식 버선"
+},
+{
+"word": "告白",
+"reading": "こくはく",
+"meaning": "고백"
+},
+{
+"word": "白紙",
+"reading": "はくし",
+"meaning": "백지"
+},
+{
+"word": "白馬",
+"reading": "はくば",
+"meaning": "백마"
+},
+{
+"word": "白米",
+"reading": "はくまい",
+"meaning": "백미, 흰쌀"
+},
+{
+"word": "白夜",
+"reading": "はくや",
+"meaning": "백야"
+},
+{
+"word": "白夜",
+"reading": "びゃくや",
+"meaning": "백야"
+},
+{
+"word": "白色",
+"reading": "しろいろ",
+"meaning": "흰색"
+},
+{
+"word": "白い",
+"reading": "しろい",
+"meaning": "하얗다"
+},
+{
+"word": "白熊",
+"reading": "しろくま",
+"meaning": "백곰"
+},
+{
+"word": "面白い",
+"reading": "おもしろい",
+"meaning": "재미있다"
+},
+{
+"word": "白髪",
+"reading": "しらが",
+"meaning": "백발"
+},
+{
+"word": "赤道",
+"reading": "せきどう",
+"meaning": "적도"
+},
+{
+"word": "赤飯",
+"reading": "せきはん",
+"meaning": "팥밥"
+},
+{
+"word": "赤色",
+"reading": "あかいろ",
+"meaning": "빨간색"
+},
+{
+"word": "赤ちゃん",
+"reading": "あかちゃん",
+"meaning": "아기"
+},
+{
+"word": "赤字",
+"reading": "あかじ",
+"meaning": "적자"
+},
+{
+"word": "赤い",
+"reading": "あかい",
+"meaning": "빨갛다"
+},
+{
+"word": "赤らむ",
+"reading": "あからむ",
+"meaning": "붉어지다"
+},
+{
+"word": "赤らめる",
+"reading": "あからめる",
+"meaning": "붉히다"
+},
+{
+"word": "真っ赤",
+"reading": "まっか",
+"meaning": "새빨감"
+},
+{
+"word": "青春",
+"reading": "せいしゅん",
+"meaning": "청춘"
+},
+{
+"word": "青年",
+"reading": "せいねん",
+"meaning": "청년"
+},
+{
+"word": "群青",
+"reading": "ぐんじょう",
+"meaning": "군청(색)"
+},
+{
+"word": "青色",
+"reading": "あおいろ",
+"meaning": "파란색"
+},
+{
+"word": "青空",
+"reading": "あおぞら",
+"meaning": "파란 하늘"
+},
+{
+"word": "青い",
+"reading": "あおい",
+"meaning": "파랗다"
+},
+{
+"word": "真っ青",
+"reading": "まっさお",
+"meaning": "새파람"
+},
+{
+"word": "学生",
+"reading": "がくせい",
+"meaning": "학생"
+},
+{
+"word": "大学生",
+"reading": "だいがくせい",
+"meaning": "대학생"
+},
+{
+"word": "学校",
+"reading": "がっこう",
+"meaning": "학교"
+},
+{
+"word": "見学",
+"reading": "けんがく",
+"meaning": "견학"
+},
+{
+"word": "奨学金",
+"reading": "しょうがくきん",
+"meaning": "장학금"
+},
+{
+"word": "留学",
+"reading": "りゅうがく",
+"meaning": "유학"
+},
+{
+"word": "学ぶ",
+"reading": "まなぶ",
+"meaning": "배우다, 익히다"
+},
+{
+"word": "学校",
+"reading": "がっこう",
+"meaning": "학교"
+},
+{
+"word": "高校",
+"reading": "こうこう",
+"meaning": "고등학교"
+},
+{
+"word": "休校",
+"reading": "きゅうこう",
+"meaning": "휴교"
+},
+{
+"word": "校長",
+"reading": "こうちょう",
+"meaning": "교장"
+},
+{
+"word": "全校生",
+"reading": "ぜんこうせい",
+"meaning": "전교생"
+},
+{
+"word": "転校",
+"reading": "てんこう",
+"meaning": "전학"
+},
+{
+"word": "先生",
+"reading": "せんせい",
+"meaning": "선생님"
+},
+{
+"word": "先月",
+"reading": "せんげつ",
+"meaning": "지난달"
+},
+{
+"word": "先週",
+"reading": "せんしゅう",
+"meaning": "지난주"
+},
+{
+"word": "先日",
+"reading": "せんじつ",
+"meaning": "요전(날)"
+},
+{
+"word": "最先端",
+"reading": "さいせんたん",
+"meaning": "최첨단"
+},
+{
+"word": "先",
+"reading": "さき",
+"meaning": "앞, 끝"
+},
+{
+"word": "先に",
+"reading": "さきに",
+"meaning": "먼저"
+},
+{
+"word": "連絡先",
+"reading": "れんらくさき",
+"meaning": "연락처"
+},
+{
+"word": "一生",
+"reading": "いっしょう",
+"meaning": "일생, 평생"
+},
+{
+"word": "生涯",
+"reading": "しょうがい",
+"meaning": "생애"
+},
+{
+"word": "人生",
+"reading": "じんせい",
+"meaning": "인생"
+},
+{
+"word": "生活",
+"reading": "せいかつ",
+"meaning": "생활"
+},
+{
+"word": "生徒",
+"reading": "せいと",
+"meaning": "중고생"
+},
+{
+"word": "誕生日",
+"reading": "たんじょうび",
+"meaning": "생일"
+},
+{
+"word": "生まれる",
+"reading": "うまれる",
+"meaning": "태어나다"
+},
+{
+"word": "生む",
+"reading": "うむ",
+"meaning": "낳다"
+},
+{
+"word": "生きる",
+"reading": "いきる",
+"meaning": "살다"
+},
+{
+"word": "生かす",
+"reading": "いかす",
+"meaning": "살리다, 활용하다"
+},
+{
+"word": "生ごみ",
+"reading": "なまごみ",
+"meaning": "음식물 쓰레기"
+},
+{
+"word": "生ビール",
+"reading": "なまビール",
+"meaning": "생맥주"
+},
+{
+"word": "生い立ち",
+"reading": "おいたち",
+"meaning": "성장 과정"
+},
+{
+"word": "生地",
+"reading": "きじ",
+"meaning": "본성, 옷감"
+},
+{
+"word": "生える",
+"reading": "はえる",
+"meaning": "나다"
+},
+{
+"word": "生やす",
+"reading": "はやす",
+"meaning": "자라게 하다"
+},
+{
+"word": "文",
+"reading": "ぶん",
+"meaning": "글, 문장"
+},
+{
+"word": "文化",
+"reading": "ぶんか",
+"meaning": "문화"
+},
+{
+"word": "文学",
+"reading": "ぶんがく",
+"meaning": "문학"
+},
+{
+"word": "文章",
+"reading": "ぶんしょう",
+"meaning": "문장"
+},
+{
+"word": "文法",
+"reading": "ぶんぽう",
+"meaning": "문법"
+},
+{
+"word": "注文",
+"reading": "ちゅうもん",
+"meaning": "주문"
+},
+{
+"word": "文句",
+"reading": "もんく",
+"meaning": "불평"
+},
+{
+"word": "文字",
+"reading": "もじ",
+"meaning": "글자, 문자"
+},
+{
+"word": "恋文",
+"reading": "こいぶみ",
+"meaning": "연문, 연애편지"
+},
+{
+"word": "文月",
+"reading": "ふづき",
+"meaning": "음력 7월"
+},
+{
+"word": "文月",
+"reading": "ふみづき",
+"meaning": "음력 7월"
+},
+{
+"word": "字",
+"reading": "じ",
+"meaning": "글자, 글씨"
+},
+{
+"word": "漢字",
+"reading": "かんじ",
+"meaning": "한자"
+},
+{
+"word": "習字",
+"reading": "しゅうじ",
+"meaning": "글씨 쓰기 연습"
+},
+{
+"word": "数字",
+"reading": "すうじ",
+"meaning": "숫자"
+},
+{
+"word": "文字",
+"reading": "もじ",
+"meaning": "글자, 문자"
+},
+{
+"word": "絵文字",
+"reading": "えもじ",
+"meaning": "이모티콘"
+},
+{
+"word": "ローマ字",
+"reading": "ローマじ",
+"meaning": "로마자"
+},
+{
+"word": "字",
+"reading": "あざ",
+"meaning": "지역 구분 단위의 일종"
+},
+{
+"word": "日本人",
+"reading": "にほんじん",
+"meaning": "일본인"
+},
+{
+"word": "友人",
+"reading": "ゆうじん",
+"meaning": "친구"
+},
+{
+"word": "人権",
+"reading": "じんけん",
+"meaning": "인권"
+},
+{
+"word": "人口",
+"reading": "じんこう",
+"meaning": "인구"
+},
+{
+"word": "人気",
+"reading": "にんき",
+"meaning": "인기"
+},
+{
+"word": "人形",
+"reading": "にんぎょう",
+"meaning": "인형"
+},
+{
+"word": "人間",
+"reading": "にんげん",
+"meaning": "인간"
+},
+{
+"word": "人",
+"reading": "ひと",
+"meaning": "사람"
+},
+{
+"word": "恋人",
+"reading": "こいびと",
+"meaning": "연인"
+},
+{
+"word": "一人",
+"reading": "ひとり",
+"meaning": "한 사람"
+},
+{
+"word": "二人",
+"reading": "ふたり",
+"meaning": "두 사람"
+},
+{
+"word": "帽子",
+"reading": "ぼうし",
+"meaning": "모자"
+},
+{
+"word": "お菓子",
+"reading": "おかし",
+"meaning": "과자"
+},
+{
+"word": "子孫",
+"reading": "しそん",
+"meaning": "자손"
+},
+{
+"word": "椅子",
+"reading": "いす",
+"meaning": "의자"
+},
+{
+"word": "扇子",
+"reading": "せんす",
+"meaning": "접부채"
+},
+{
+"word": "子",
+"reading": "こ",
+"meaning": "자식"
+},
+{
+"word": "子供",
+"reading": "こども",
+"meaning": "아이, 자식"
+},
+{
+"word": "子犬",
+"reading": "こいぬ",
+"meaning": "강아지"
+},
+{
+"word": "迷子",
+"reading": "まいご",
+"meaning": "미아"
+},
+{
+"word": "息子",
+"reading": "むすこ",
+"meaning": "아들"
+},
+{
+"word": "彼女",
+"reading": "かのじょ",
+"meaning": "그녀, 여자친구"
+},
+{
+"word": "少女",
+"reading": "しょうじょ",
+"meaning": "소녀"
+},
+{
+"word": "女子",
+"reading": "じょし",
+"meaning": "여자"
+},
+{
+"word": "女性",
+"reading": "じょせい",
+"meaning": "여성"
+},
+{
+"word": "天女",
+"reading": "てんにょ",
+"meaning": "선녀"
+},
+{
+"word": "女房",
+"reading": "にょうぼう",
+"meaning": "마누라, 아내"
+},
+{
+"word": "女",
+"reading": "おんな",
+"meaning": "여자"
+},
+{
+"word": "女の子",
+"reading": "おんなのこ",
+"meaning": "여자아이"
+},
+{
+"word": "女の人",
+"reading": "おんなのひと",
+"meaning": "여자"
+},
+{
+"word": "女湯",
+"reading": "おんなゆ",
+"meaning": "여탕"
+},
+{
+"word": "女神",
+"reading": "めがみ",
+"meaning": "여신"
+},
+{
+"word": "男女",
+"reading": "だんじょ",
+"meaning": "남녀"
+},
+{
+"word": "男性",
+"reading": "だんせい",
+"meaning": "남성"
+},
+{
+"word": "男子",
+"reading": "だんし",
+"meaning": "남자"
+},
+{
+"word": "次男",
+"reading": "じなん",
+"meaning": "차남, 둘째 아들"
+},
+{
+"word": "長男",
+"reading": "ちょうなん",
+"meaning": "장남"
+},
+{
+"word": "男",
+"reading": "おとこ",
+"meaning": "남자"
+},
+{
+"word": "男の子",
+"reading": "おとこのこ",
+"meaning": "남자아이"
+},
+{
+"word": "男の人",
+"reading": "おとこのひと",
+"meaning": "남자"
+},
+{
+"word": "男湯",
+"reading": "おとこゆ",
+"meaning": "남탕"
+},
+{
+"word": "王様",
+"reading": "おうさま",
+"meaning": "임금님, 왕"
+},
+{
+"word": "王国",
+"reading": "おうこく",
+"meaning": "왕국"
+},
+{
+"word": "国王",
+"reading": "こくおう",
+"meaning": "국왕"
+},
+{
+"word": "王子",
+"reading": "おうじ",
+"meaning": "왕자"
+},
+{
+"word": "王妃",
+"reading": "おうひ",
+"meaning": "왕비"
+},
+{
+"word": "女王",
+"reading": "じょおう",
+"meaning": "여왕"
+},
+{
+"word": "空気",
+"reading": "くうき",
+"meaning": "공기"
+},
+{
+"word": "空港",
+"reading": "くうこう",
+"meaning": "공항"
+},
+{
+"word": "空中",
+"reading": "くうちゅう",
+"meaning": "공중"
+},
+{
+"word": "空車",
+"reading": "くうしゃ",
+"meaning": "빈 차"
+},
+{
+"word": "航空券",
+"reading": "こうくうけん",
+"meaning": "항공권"
+},
+{
+"word": "空",
+"reading": "そら",
+"meaning": "하늘"
+},
+{
+"word": "青空",
+"reading": "あおぞら",
+"meaning": "파란 하늘"
+},
+{
+"word": "空く",
+"reading": "あく",
+"meaning": "비다"
+},
+{
+"word": "空ける",
+"reading": "あける",
+"meaning": "비우다"
+},
+{
+"word": "空",
+"reading": "から",
+"meaning": "빔, 허공"
+},
+{
+"word": "空っぽ",
+"reading": "からっぽ",
+"meaning": "텅 빔"
+},
+{
+"word": "火山",
+"reading": "かざん",
+"meaning": "화산"
+},
+{
+"word": "山頂",
+"reading": "さんちょう",
+"meaning": "산꼭대기"
+},
+{
+"word": "登山",
+"reading": "とざん",
+"meaning": "등산"
+},
+{
+"word": "富士山",
+"reading": "ふじさん",
+"meaning": "후지산"
+},
+{
+"word": "山",
+"reading": "やま",
+"meaning": "산"
+},
+{
+"word": "山登り",
+"reading": "やまのぼり",
+"meaning": "등산"
+},
+{
+"word": "山道",
+"reading": "やまみち",
+"meaning": "산길"
+},
+{
+"word": "河川",
+"reading": "かせん",
+"meaning": "하천"
+},
+{
+"word": "川",
+"reading": "かわ",
+"meaning": "강, 하천"
+},
+{
+"word": "川釣り",
+"reading": "かわづり",
+"meaning": "강 낚시"
+},
+{
+"word": "アマゾン川",
+"reading": "アマゾンがわ",
+"meaning": "아마존 강"
+},
+{
+"word": "雑草",
+"reading": "ざっそう",
+"meaning": "잡초"
+},
+{
+"word": "草原",
+"reading": "そうげん",
+"meaning": "초원"
+},
+{
+"word": "牧草",
+"reading": "ぼくそう",
+"meaning": "목초"
+},
+{
+"word": "薬草",
+"reading": "やくそう",
+"meaning": "약초"
+},
+{
+"word": "草",
+"reading": "くさ",
+"meaning": "풀"
+},
+{
+"word": "草刈り",
+"reading": "くさかり",
+"meaning": "풀베기"
+},
+{
+"word": "草木",
+"reading": "くさき",
+"meaning": "초목, 식물"
+},
+{
+"word": "草むしり",
+"reading": "くさむしり",
+"meaning": "풀을 뽑음, 제초"
+},
+{
+"word": "花瓶",
+"reading": "かびん",
+"meaning": "꽃병"
+},
+{
+"word": "花粉",
+"reading": "かふん",
+"meaning": "꽃가루"
+},
+{
+"word": "花粉症",
+"reading": "かふんしょう",
+"meaning": "꽃가루 알레르기"
+},
+{
+"word": "造花",
+"reading": "ぞうか",
+"meaning": "조화"
+},
+{
+"word": "花",
+"reading": "はな",
+"meaning": "꽃"
+},
+{
+"word": "花束",
+"reading": "はなたば",
+"meaning": "꽃다발"
+},
+{
+"word": "お花見",
+"reading": "おはなみ",
+"meaning": "꽃구경"
+},
+{
+"word": "花火",
+"reading": "はなび",
+"meaning": "불꽃놀이"
+},
+{
+"word": "生け花",
+"reading": "いけばな",
+"meaning": "꽃꽂이"
+},
+{
+"word": "竹林",
+"reading": "ちくりん",
+"meaning": "죽림, 대나무 숲"
+},
+{
+"word": "爆竹",
+"reading": "ばくちく",
+"meaning": "폭죽"
+},
+{
+"word": "竹",
+"reading": "たけ",
+"meaning": "대나무"
+},
+{
+"word": "竹馬",
+"reading": "たけうま",
+"meaning": "죽마"
+},
+{
+"word": "竹筒",
+"reading": "たけづつ",
+"meaning": "대통, 죽통"
+},
+{
+"word": "竹の子",
+"reading": "たけのこ",
+"meaning": "죽순"
+},
+{
+"word": "森林",
+"reading": "しんりん",
+"meaning": "삼림"
+},
+{
+"word": "樹林",
+"reading": "じゅりん",
+"meaning": "수림"
+},
+{
+"word": "林業",
+"reading": "りんぎょう",
+"meaning": "임업"
+},
+{
+"word": "林檎",
+"reading": "りんご",
+"meaning": "사과"
+},
+{
+"word": "農林",
+"reading": "のうりん",
+"meaning": "농림, 농업과 임업"
+},
+{
+"word": "林",
+"reading": "はやし",
+"meaning": "숲"
+},
+{
+"word": "杉林",
+"reading": "すぎばやし",
+"meaning": "삼나무 숲"
+},
+{
+"word": "松林",
+"reading": "まつばやし",
+"meaning": "소나무 숲"
+},
+{
+"word": "森林",
+"reading": "しんりん",
+"meaning": "삼림"
+},
+{
+"word": "森",
+"reading": "もり",
+"meaning": "숲"
+},
+{
+"word": "宝石",
+"reading": "ほうせき",
+"meaning": "보석"
+},
+{
+"word": "化石",
+"reading": "かせき",
+"meaning": "화석"
+},
+{
+"word": "石油",
+"reading": "せきゆ",
+"meaning": "석유"
+},
+{
+"word": "石炭",
+"reading": "せきたん",
+"meaning": "석탄"
+},
+{
+"word": "磁石",
+"reading": "じしゃく",
+"meaning": "자석"
+},
+{
+"word": "石",
+"reading": "いし",
+"meaning": "돌"
+},
+{
+"word": "天気",
+"reading": "てんき",
+"meaning": "날씨"
+},
+{
+"word": "天気予報",
+"reading": "てんきよほう",
+"meaning": "일기예보"
+},
+{
+"word": "天才",
+"reading": "てんさい",
+"meaning": "천재"
+},
+{
+"word": "天国",
+"reading": "てんごく",
+"meaning": "천국"
+},
+{
+"word": "天ぷら",
+"reading": "てんぷら",
+"meaning": "튀김"
+},
+{
+"word": "天の川",
+"reading": "あまのがわ",
+"meaning": "은하수"
+},
+{
+"word": "天のじゃく",
+"reading": "あまのじゃく",
+"meaning": "심술꾸러기"
+},
+{
+"word": "天地",
+"reading": "あめつち",
+"meaning": "천지, 우주"
+},
+{
+"word": "気",
+"reading": "き",
+"meaning": "기운, 기분"
+},
+{
+"word": "気持ち",
+"reading": "きもち",
+"meaning": "마음, 기분"
+},
+{
+"word": "空気",
+"reading": "くうき",
+"meaning": "공기"
+},
+{
+"word": "人気",
+"reading": "にんき",
+"meaning": "인기"
+},
+{
+"word": "元気だ",
+"reading": "げんきだ",
+"meaning": "활기차다, 잘 지내다"
+},
+{
+"word": "寒気",
+"reading": "さむけ",
+"meaning": "한기"
+},
+{
+"word": "湿気",
+"reading": "しっけ",
+"meaning": "습기"
+},
+{
+"word": "雨天",
+"reading": "うてん",
+"meaning": "우천"
+},
+{
+"word": "豪雨",
+"reading": "ごうう",
+"meaning": "호우"
+},
+{
+"word": "雨",
+"reading": "あめ",
+"meaning": "비"
+},
+{
+"word": "大雨",
+"reading": "おおあめ",
+"meaning": "큰비"
+},
+{
+"word": "雨具",
+"reading": "あまぐ",
+"meaning": "우비"
+},
+{
+"word": "雨空",
+"reading": "あまぞら",
+"meaning": "비가 올 때의 하늘"
+},
+{
+"word": "水田",
+"reading": "すいでん",
+"meaning": "수전(논)"
+},
+{
+"word": "田舎",
+"reading": "いなか",
+"meaning": "시골"
+},
+{
+"word": "田んぼ",
+"reading": "たんぼ",
+"meaning": "논"
+},
+{
+"word": "田植え",
+"reading": "たうえ",
+"meaning": "모내기"
+},
+{
+"word": "田畑",
+"reading": "たはた",
+"meaning": "논밭"
+},
+{
+"word": "秋田県",
+"reading": "あきたけん",
+"meaning": "아키타현(일본 지명)"
+},
+{
+"word": "羽田空港",
+"reading": "はねだくうこう",
+"meaning": "하네다 공항"
+},
+{
+"word": "町",
+"reading": "ちょう",
+"meaning": "쵸(일본 지방 자치 단체의 하나)"
+},
+{
+"word": "町内会",
+"reading": "ちょうないかい",
+"meaning": "지역 주민의 자치 조직"
+},
+{
+"word": "町",
+"reading": "まち",
+"meaning": "마을, 동네"
+},
+{
+"word": "田舎町",
+"reading": "いなかまち",
+"meaning": "시골 마을"
+},
+{
+"word": "下町",
+"reading": "したまち",
+"meaning": "도시의 상업 지역"
+},
+{
+"word": "町中",
+"reading": "まちじゅう",
+"meaning": "마을 전체, 마을 사람들"
+},
+{
+"word": "港町",
+"reading": "みなとまち",
+"meaning": "항구 도시"
+},
+{
+"word": "農村",
+"reading": "のうそん",
+"meaning": "농촌"
+},
+{
+"word": "村長",
+"reading": "そんちょう",
+"meaning": "촌장"
+},
+{
+"word": "村",
+"reading": "むら",
+"meaning": "마을"
+},
+{
+"word": "村人",
+"reading": "むらびと",
+"meaning": "마을 사람"
+},
+{
+"word": "一朝一夕",
+"reading": "いっちょういっせき",
+"meaning": "일조일석"
+},
+{
+"word": "夕方",
+"reading": "ゆうがた",
+"meaning": "저녁"
+},
+{
+"word": "夕ご飯",
+"reading": "ゆうごはん",
+"meaning": "저녁밥"
+},
+{
+"word": "夕食",
+"reading": "ゆうしょく",
+"meaning": "저녁 식사"
+},
+{
+"word": "夕日",
+"reading": "ゆうひ",
+"meaning": "석양"
+},
+{
+"word": "夕べ",
+"reading": "ゆうべ",
+"meaning": "저녁"
+},
+{
+"word": "夕焼け",
+"reading": "ゆうやけ",
+"meaning": "저녁노을"
+},
+{
+"word": "早退",
+"reading": "そうたい",
+"meaning": "조퇴"
+},
+{
+"word": "早朝",
+"reading": "そうちょう",
+"meaning": "조조, 이른 아침"
+},
+{
+"word": "早急",
+"reading": "そうきゅう",
+"meaning": "조급, 몹시 급함"
+},
+{
+"word": "早速",
+"reading": "さっそく",
+"meaning": "즉시"
+},
+{
+"word": "早い",
+"reading": "はやい",
+"meaning": "(시간적으로) 이르다"
+},
+{
+"word": "早起き",
+"reading": "はやおき",
+"meaning": "일찍 일어남"
+},
+{
+"word": "早く",
+"reading": "はやく",
+"meaning": "빨리"
+},
+{
+"word": "早まる",
+"reading": "はやまる",
+"meaning": "빨라지다"
+},
+{
+"word": "早める",
+"reading": "はやめる",
+"meaning": "예정보다 이르게 하다"
+},
+{
+"word": "駐車場",
+"reading": "ちゅうしゃじょう",
+"meaning": "주차장"
+},
+{
+"word": "電車",
+"reading": "でんしゃ",
+"meaning": "전철"
+},
+{
+"word": "自転車",
+"reading": "じてんしゃ",
+"meaning": "자전거"
+},
+{
+"word": "車庫",
+"reading": "しゃこ",
+"meaning": "차고"
+},
+{
+"word": "新車",
+"reading": "しんしゃ",
+"meaning": "새 차"
+},
+{
+"word": "車",
+"reading": "くるま",
+"meaning": "자동차"
+},
+{
+"word": "車椅子",
+"reading": "くるまいす",
+"meaning": "휠체어"
+},
+{
+"word": "歯車",
+"reading": "はぐるま",
+"meaning": "톱니바퀴"
+},
+{
+"word": "加入",
+"reading": "かにゅう",
+"meaning": "가입"
+},
+{
+"word": "侵入",
+"reading": "しんにゅう",
+"meaning": "침입"
+},
+{
+"word": "入学式",
+"reading": "にゅうがくしき",
+"meaning": "입학식"
+},
+{
+"word": "入院",
+"reading": "にゅういん",
+"meaning": "입원"
+},
+{
+"word": "入場",
+"reading": "にゅうじょう",
+"meaning": "입장"
+},
+{
+"word": "入る",
+"reading": "はいる",
+"meaning": "들어오다, 들어가다"
+},
+{
+"word": "入れる",
+"reading": "いれる",
+"meaning": "넣다"
+},
+{
+"word": "気に入る",
+"reading": "きにいる",
+"meaning": "마음에 들다, 만족하다"
+},
+{
+"word": "出入り",
+"reading": "でいり",
+"meaning": "출입"
+},
+{
+"word": "入口",
+"reading": "いりぐち",
+"meaning": "입구"
+},
+{
+"word": "出席",
+"reading": "しゅっせき",
+"meaning": "출석"
+},
+{
+"word": "出発",
+"reading": "しゅっぱつ",
+"meaning": "출발"
+},
+{
+"word": "外出",
+"reading": "がいしゅつ",
+"meaning": "외출"
+},
+{
+"word": "出勤",
+"reading": "しゅっきん",
+"meaning": "출근"
+},
+{
+"word": "出張",
+"reading": "しゅっちょう",
+"meaning": "출장"
+},
+{
+"word": "提出",
+"reading": "ていしゅつ",
+"meaning": "제출"
+},
+{
+"word": "出納",
+"reading": "すいとう",
+"meaning": "출납"
+},
+{
+"word": "出す",
+"reading": "だす",
+"meaning": "내다, 꺼내다"
+},
+{
+"word": "出る",
+"reading": "でる",
+"meaning": "나가다, 나오다"
+},
+{
+"word": "出かける",
+"reading": "でかける",
+"meaning": "외출하다, 나가다"
+},
+{
+"word": "出口",
+"reading": "でぐち",
+"meaning": "출구"
+},
+{
+"word": "思い出",
+"reading": "おもいで",
+"meaning": "추억"
+},
+{
+"word": "大型犬",
+"reading": "おおがたけん",
+"meaning": "대형견"
+},
+{
+"word": "小型犬",
+"reading": "こがたけん",
+"meaning": "소형견"
+},
+{
+"word": "介助犬",
+"reading": "かいじょけん",
+"meaning": "안내견(장애인 도우미견)"
+},
+{
+"word": "犬種",
+"reading": "けんしゅ",
+"meaning": "견종"
+},
+{
+"word": "柴犬",
+"reading": "しばけん",
+"meaning": "시바견(개 종류)"
+},
+{
+"word": "犬",
+"reading": "いぬ",
+"meaning": "개"
+},
+{
+"word": "犬小屋",
+"reading": "いぬごや",
+"meaning": "개집"
+},
+{
+"word": "子犬",
+"reading": "こいぬ",
+"meaning": "강아지"
+},
+{
+"word": "害虫",
+"reading": "がいちゅう",
+"meaning": "해충"
+},
+{
+"word": "寄生虫",
+"reading": "きせいちゅう",
+"meaning": "기생충"
+},
+{
+"word": "昆虫",
+"reading": "こんちゅう",
+"meaning": "곤충"
+},
+{
+"word": "殺虫剤",
+"reading": "さっちゅうざい",
+"meaning": "살충제"
+},
+{
+"word": "幼虫",
+"reading": "ようちゅう",
+"meaning": "유충, 애벌레"
+},
+{
+"word": "虫",
+"reading": "むし",
+"meaning": "벌레"
+},
+{
+"word": "毛虫",
+"reading": "けむし",
+"meaning": "모충, 송충이"
+},
+{
+"word": "虫かご",
+"reading": "むしかご",
+"meaning": "벌레 채집통"
+},
+{
+"word": "虫歯",
+"reading": "むしば",
+"meaning": "충치"
+},
+{
+"word": "貝",
+"reading": "かい",
+"meaning": "조개"
+},
+{
+"word": "貝殻",
+"reading": "かいがら",
+"meaning": "조개껍데기"
+},
+{
+"word": "貝類",
+"reading": "かいるい",
+"meaning": "조개류"
+},
+{
+"word": "ホタテ貝",
+"reading": "ホタテがい",
+"meaning": "가리비"
+},
+{
+"word": "気力",
+"reading": "きりょく",
+"meaning": "기력"
+},
+{
+"word": "協力",
+"reading": "きょうりょく",
+"meaning": "협력"
+},
+{
+"word": "権力",
+"reading": "けんりょく",
+"meaning": "권력"
+},
+{
+"word": "視力",
+"reading": "しりょく",
+"meaning": "시력"
+},
+{
+"word": "体力",
+"reading": "たいりょく",
+"meaning": "체력"
+},
+{
+"word": "努力",
+"reading": "どりょく",
+"meaning": "노력"
+},
+{
+"word": "自力",
+"reading": "じりき",
+"meaning": "자력"
+},
+{
+"word": "力士",
+"reading": "りきし",
+"meaning": "씨름꾼"
+},
+{
+"word": "力",
+"reading": "ちから",
+"meaning": "힘"
+},
+{
+"word": "底力",
+"reading": "そこぢから",
+"meaning": "저력, 잠재력"
+},
+{
+"word": "馬鹿力",
+"reading": "ばかぢから",
+"meaning": "뚝심"
+},
+{
+"word": "音楽",
+"reading": "おんがく",
+"meaning": "음악"
+},
+{
+"word": "発音",
+"reading": "はつおん",
+"meaning": "발음"
+},
+{
+"word": "録音",
+"reading": "ろくおん",
+"meaning": "녹음"
+},
+{
+"word": "騒音",
+"reading": "そうおん",
+"meaning": "소음"
+},
+{
+"word": "雑音",
+"reading": "ざつおん",
+"meaning": "잡음"
+},
+{
+"word": "母音",
+"reading": "ぼいん",
+"meaning": "모음"
+},
+{
+"word": "音",
+"reading": "おと",
+"meaning": "소리"
+},
+{
+"word": "足音",
+"reading": "あしおと",
+"meaning": "발소리"
+},
+{
+"word": "音色",
+"reading": "ねいろ",
+"meaning": "음색"
+},
+{
+"word": "本音",
+"reading": "ほんね",
+"meaning": "본래의 음색, 진심"
+},
+{
+"word": "円",
+"reading": "えん",
+"meaning": "원, 엔(일본 화폐 단위)"
+},
+{
+"word": "円形",
+"reading": "えんけい",
+"meaning": "원형"
+},
+{
+"word": "円周",
+"reading": "えんしゅう",
+"meaning": "원주, 원둘레"
+},
+{
+"word": "円満だ",
+"reading": "えんまんだ",
+"meaning": "원만하다"
+},
+{
+"word": "円い",
+"reading": "まるい",
+"meaning": "둥글다"
+},
+{
+"word": "玉砕",
+"reading": "ぎょくさい",
+"meaning": "옥쇄"
+},
+{
+"word": "玉露",
+"reading": "ぎょくろ",
+"meaning": "옥로(일본 차 일종)"
+},
+{
+"word": "玉",
+"reading": "たま",
+"meaning": "옥, 구슬"
+},
+{
+"word": "お手玉",
+"reading": "おてだま",
+"meaning": "공기(놀이)"
+},
+{
+"word": "500円玉",
+"reading": "ごひゃくえんだま",
+"meaning": "500엔 동전"
+},
+{
+"word": "玉ねぎ",
+"reading": "たまねぎ",
+"meaning": "양파"
+},
+{
+"word": "水玉",
+"reading": "みずたま",
+"meaning": "물방울"
+},
+{
+"word": "目玉焼き",
+"reading": "めだまやき",
+"meaning": "달걀프라이"
+},
+{
+"word": "一糸",
+"reading": "いっし",
+"meaning": "한 가닥의 실"
+},
+{
+"word": "抜糸",
+"reading": "ばっし",
+"meaning": "(수술 후) 실밥 제거"
+},
+{
+"word": "糸",
+"reading": "いと",
+"meaning": "실"
+},
+{
+"word": "糸口",
+"reading": "いとぐち",
+"meaning": "실마리, 단서"
+},
+{
+"word": "毛糸",
+"reading": "けいと",
+"meaning": "털실"
+},
+{
+"word": "釣り糸",
+"reading": "つりいと",
+"meaning": "낚싯줄"
+},
+{
+"word": "国立",
+"reading": "こくりつ",
+"meaning": "국립"
+},
+{
+"word": "私立",
+"reading": "しりつ",
+"meaning": "사립"
+},
+{
+"word": "成立",
+"reading": "せいりつ",
+"meaning": "성립"
+},
+{
+"word": "独立",
+"reading": "どくりつ",
+"meaning": "독립"
+},
+{
+"word": "立体的",
+"reading": "りったいてき",
+"meaning": "입체적"
+},
+{
+"word": "立派だ",
+"reading": "りっぱだ",
+"meaning": "훌륭하다"
+},
+{
+"word": "建立",
+"reading": "こんりゅう",
+"meaning": "(절이나 성) 건립"
+},
+{
+"word": "立つ",
+"reading": "たつ",
+"meaning": "일어서다"
+},
+{
+"word": "役に立つ",
+"reading": "やくにたつ",
+"meaning": "도움이 되다"
+},
+{
+"word": "立てる",
+"reading": "たてる",
+"meaning": "세우다"
+},
+{
+"word": "意見",
+"reading": "いけん",
+"meaning": "의견"
+},
+{
+"word": "外見",
+"reading": "がいけん",
+"meaning": "외견"
+},
+{
+"word": "見解",
+"reading": "けんかい",
+"meaning": "견해"
+},
+{
+"word": "見学",
+"reading": "けんがく",
+"meaning": "견학"
+},
+{
+"word": "発見",
+"reading": "はっけん",
+"meaning": "발견"
+},
+{
+"word": "見る",
+"reading": "みる",
+"meaning": "보다"
+},
+{
+"word": "見える",
+"reading": "みえる",
+"meaning": "보이다"
+},
+{
+"word": "見せる",
+"reading": "みせる",
+"meaning": "보여주다"
+},
+{
+"word": "お見舞い",
+"reading": "おみまい",
+"meaning": "병문안"
+},
+{
+"word": "見本",
+"reading": "みほん",
+"meaning": "견본"
+},
+{
+"word": "休日",
+"reading": "きゅうじつ",
+"meaning": "휴일"
+},
+{
+"word": "休憩",
+"reading": "きゅうけい",
+"meaning": "휴게"
+},
+{
+"word": "休校",
+"reading": "きゅうこう",
+"meaning": "휴교"
+},
+{
+"word": "休職",
+"reading": "きゅうしょく",
+"meaning": "휴직"
+},
+{
+"word": "定休日",
+"reading": "ていきゅうび",
+"meaning": "정기 휴일"
+},
+{
+"word": "連休",
+"reading": "れんきゅう",
+"meaning": "연휴"
+},
+{
+"word": "休む",
+"reading": "やすむ",
+"meaning": "쉬다"
+},
+{
+"word": "休み",
+"reading": "やすみ",
+"meaning": "휴일, 쉬는 날"
+},
+{
+"word": "昼休み",
+"reading": "ひるやすみ",
+"meaning": "점심시간"
+},
+{
+"word": "冬休み",
+"reading": "ふゆやすみ",
+"meaning": "겨울방학"
+},
+{
+"word": "休まる",
+"reading": "やすまる",
+"meaning": "편안해지다"
+},
+{
+"word": "休める",
+"reading": "やすめる",
+"meaning": "쉬게 하다"
+},
+{
+"word": "正解",
+"reading": "せいかい",
+"meaning": "정답"
+},
+{
+"word": "正確",
+"reading": "せいかく",
+"meaning": "정확"
+},
+{
+"word": "正義",
+"reading": "せいぎ",
+"meaning": "정의"
+},
+{
+"word": "正月",
+"reading": "しょうがつ",
+"meaning": "정월, 설"
+},
+{
+"word": "正直",
+"reading": "しょうじき",
+"meaning": "정직"
+},
+{
+"word": "正体",
+"reading": "しょうたい",
+"meaning": "정체"
+},
+{
+"word": "正しい",
+"reading": "ただしい",
+"meaning": "옳다, 바르다"
+},
+{
+"word": "規則正しい",
+"reading": "きそくただしい",
+"meaning": "규칙적이다"
+},
+{
+"word": "正す",
+"reading": "ただす",
+"meaning": "바르게 하다, 바로잡다"
+},
+{
+"word": "正に",
+"reading": "まさに",
+"meaning": "틀림없이, 정말로"
+},
+{
+"word": "本",
+"reading": "ほん",
+"meaning": "책, ~병, ~자루(얇고 가는 것을 세는 단위)"
+},
+{
+"word": "本屋",
+"reading": "ほんや",
+"meaning": "책방"
+},
+{
+"word": "日本",
+"reading": "にほん",
+"meaning": "일본"
+},
+{
+"word": "本当",
+"reading": "ほんとう",
+"meaning": "정말"
+},
+{
+"word": "本場",
+"reading": "ほんば",
+"meaning": "본고장"
+},
+{
+"word": "本物",
+"reading": "ほんもの",
+"meaning": "진짜, 실물"
+},
+{
+"word": "本",
+"reading": "もと",
+"meaning": "근본, 기본"
+},
+{
+"word": "根本",
+"reading": "ねもと",
+"meaning": "뿌리, 근원"
+},
+{
+"word": "何名",
+"reading": "なんめい",
+"meaning": "몇 명"
+},
+{
+"word": "有名だ",
+"reading": "ゆうめいだ",
+"meaning": "유명하다"
+},
+{
+"word": "名詞",
+"reading": "めいし",
+"meaning": "명사"
+},
+{
+"word": "名刺",
+"reading": "めいし",
+"meaning": "명함"
+},
+{
+"word": "名物",
+"reading": "めいぶつ",
+"meaning": "명물"
+},
+{
+"word": "本名",
+"reading": "ほんみょう",
+"meaning": "본명"
+},
+{
+"word": "名字",
+"reading": "みょうじ",
+"meaning": "성씨"
+},
+{
+"word": "名",
+"reading": "な",
+"meaning": "이름"
+},
+{
+"word": "名前",
+"reading": "なまえ",
+"meaning": "이름"
+},
+{
+"word": "名札",
+"reading": "なふだ",
+"meaning": "명찰"
+},
+{
+"word": "平仮名",
+"reading": "ひらがな",
+"meaning": "히라가나"
+},
+{
+"word": "片仮名",
+"reading": "かたかな",
+"meaning": "카타카나"
+}
+]

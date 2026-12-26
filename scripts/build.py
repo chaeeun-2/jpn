@@ -108,6 +108,12 @@ def main():
     js = "/* 자동 생성 — scripts/build.py. 직접 고치지 말 것. */\nwindow.JPN = " \
          + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n"
     (ROOT / "words.js").write_text(js, encoding="utf-8")
+    # 홈 화면 위젯(클로드 위젯 등)이 읽는 작은 파일 — 단어 · 읽기 · 뜻만
+    (ROOT / "widget").mkdir(exist_ok=True)
+    for lv, _ in LEVELS:
+        rows = [{"word": plain(w["w"]), "reading": reading(w["w"]), "meaning": w["ko"]}
+                for g in json.loads((ROOT / "data" / f"{lv}.json").read_text(encoding="utf-8")) for w in g["words"]]
+        (ROOT / "widget" / f"{lv}.json").write_text(json.dumps(rows, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
     # 아이콘 주소에 버전을 붙인다 — 같은 주소면 iPhone 이 옛 아이콘을 계속 쓴다
     v = hashlib.sha256((ROOT / "icons" / "icon-180.png").read_bytes()).hexdigest()[:8]
     page = ROOT / "index.html"

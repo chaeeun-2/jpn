@@ -9,7 +9,7 @@
 ## 자료 추가
 
 1. 캡처나 PDF를 읽고 맞는 단계의 `data/*.json` 에 더한다. 이미 있는 한자면 그 묶음의 `words` 에 더한다.
-2. `python3 scripts/build.py` — 형식을 검사하고 `words.js` · `sw.js` 를 만든다.
+2. `python3 scripts/build.py` — 형식을 검사하고 `words.js` · `sw.js` · `widget/*.json`(홈 화면 위젯이 읽는 단어 파일)을 만든다.
 3. `python3 scripts/alt_readings.py` 를 돌린 뒤 `build.py` 를 한 번 더 돌린다. 읽기 퀴즈의 틀린 보기 가운데 실제로 맞는 읽기를 사전에서 찾아 `data/alt.json` 에 적는다. node 와 `pip install fugashi unidic-lite` 가 필요하다(임시 가상환경이면 된다).
 4. 커밋하고 push 한다. 1~2분 뒤 반영된다.
 
