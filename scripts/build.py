@@ -65,6 +65,13 @@ def load():
                     errs.append(f"{where}: 같은 단어가 두 번 있음")
                 seen.add(w["id"])
         out[lv] = {"name": name, "groups": groups}
+    # 읽기 퀴즈에서 틀린 보기로 내면 안 되는 읽기 — scripts/alt_readings.py 가 만든다
+    alt = json.loads((ROOT / "data" / "alt.json").read_text(encoding="utf-8"))
+    for lv in out.values():
+        for g in lv["groups"]:
+            for w in g["words"]:
+                if w.get("id") in alt:
+                    w["alt"] = alt[w["id"]]
     return out, errs
 
 

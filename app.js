@@ -31,14 +31,35 @@ for (const lv of LEVELS) {
 /* ── 저장 (이 기기의 브라우저) ── */
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem('jpn.' + k)) ?? d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem('jpn.' + k, JSON.stringify(v)); } catch { toast('이 브라우저에는 기록을 저장할 수 없습니다'); } };
-const known = new Set(read('known', []));
+/* 외움 기록은 퀴즈 종류마다 따로 둔다. rev = 복습 차례 { id: { s: 통과한 횟수, d: 다시 물을 날 } }, d 가 없으면 복습 끝 */
+const STEPS = [3, 7, 30];
+const today = () => { const n = new Date(); return Math.floor((n - n.getTimezoneOffset() * 6e4) / 864e5); };
+const book = suffix => {
+  const b = { suffix, known: new Set(read('known' + suffix, [])), rev: read('rev' + suffix, {}) };
+  // 복습 기능이 생기기 전에 외운 단어 — 3일 뒤부터 하루 20개씩 나눠 묻는다
+  let n = 0;
+  for (const id of b.known) if (!b.rev[id]) b.rev[id] = { s: 0, d: today() + STEPS[0] + Math.floor(n++ / 20) };
+  if (n) write('rev' + suffix, b.rev);
+  return b;
+};
+const BOOKS = { blank: book(''), read: book('R') };
+const known = BOOKS.blank.known;
+let mode = read('mode', 'blank') === 'read' ? 'read' : 'blank';
+const cur = () => BOOKS[mode];
+function learn(b, id, s = 0) {
+  b.known.add(id); b.rev[id] = s < STEPS.length ? { s, d: today() + STEPS[s] } : { s };
+  save(b);
+}
+function forget(b, id) { b.known.delete(id); delete b.rev[id]; save(b); }
+const save = b => { write('known' + b.suffix, [...b.known]); write('rev' + b.suffix, b.rev); };
+const due = id => cur().known.has(id) && cur().rev[id]?.d <= today();
 const marks = new Set(read('marks', []));
-const flip = (set, key, id, on = !set.has(id)) => { on ? set.add(id) : set.delete(id); write(key, [...set]); };
+const flip = (set, key, id) => { set.has(id) ? set.delete(id) : set.add(id); write(key, [...set]); };
 
 let level = read('level', LEVELS[0]); if (!JPN[level]) level = LEVELS[0];
 let view = read('view', 'card') === 'list' ? 'list' : 'card';
 let onlyMarks = false, filter = 'all', query = '';
-let deck = [], opts = [], picked = null;
+let deck = [], opts = [], picked = null, note = '', dealt = 0;
 const opened = new Set();
 
 /* 급수(N3 · N2 · N1)가 섞인 단계에서만 급수를 고른다 */
@@ -88,16 +109,36 @@ function saySentence(w, full) {
 }
 
 /* ── 카드 ── */
-const pool = () => words().filter(w => !known.has(w.id) && (!onlyMarks || marks.has(w.id)));
+const quizWords = () => mode === 'read' ? words().filter(w => w.w.includes('[')) : words();   // 가나뿐인 단어는 읽기를 묻지 않는다
+
+/* 하루 분량 — 오늘 새로 맞힌 단어 + 자료 순서대로 아직 못 외운 단어를 채워 goal 개. 0 은 제한 없음 */
+const GOALS = [10, 20, 30, 50, 0];
+let goal = GOALS.includes(read('goal', 20)) ? read('goal', 20) : 20;
+const dayKey = () => `day.${level}.${mode}`;
+function dayLog() {
+  const r = read(dayKey(), null);
+  return r && r.d === today() ? { ...r, ids: r.ids.filter(id => cur().known.has(id)) } : { d: today(), ids: [], extra: 0 };
+}
+const target = log => goal + log.extra;
+function pool() {
+  const all = quizWords().filter(w => !onlyMarks || marks.has(w.id));
+  let fresh = all.filter(w => !cur().known.has(w.id));
+  if (goal && !onlyMarks) { const log = dayLog(); fresh = fresh.slice(0, Math.max(0, target(log) - log.ids.length)); }
+  return [...fresh, ...all.filter(w => due(w.id))];
+}
 function deal() {
   const last = deck[0];
+  dealt = today();
   deck = shuffle(pool());
   if (deck.length > 1 && deck[0] === last) deck.push(deck.shift());
   ask();
 }
 function ask() {
-  picked = null; opts = [];
+  picked = null; opts = []; note = '';
   const w = deck[0]; if (!w) return;
+  opts = mode === 'read' ? readOpts(w) : blankOpts(w);
+}
+function blankOpts(w) {
   // 보기: 같은 한자의 단어(시험필수는 같은 급수 · 같은 품사)를 먼저 쓴다. 문법상 둘 다 답이 되는 짝(大きい · 大きな)과 뜻이 같은 말은 뺀다
   const seen = new Set([plain(w.w)]);
   const near = o => (o.lv !== w.lv ? 8 : 0) + (o.g.jlpt !== w.g.jlpt ? 4 : 0) + (w.g.kanji ? (o.g === w.g ? 0 : 2) : (o.pos === w.pos ? 0 : 2));
@@ -108,17 +149,81 @@ function ask() {
     if (seen.has(p) || w.not?.includes(p) || o.not?.includes(plain(w.w)) || senses(o.ko).some(s => mine.has(s)) || (w.w.includes('[') && stem(o.w) === stem(w.w))) return false;
     seen.add(p); return true;
   });
-  opts = shuffle([w, ...others.slice(0, 3)]);
+  return shuffle([w, ...others.slice(0, 3)].map(o => ({ id: o.id, text: plain(o.w), subs: [kana(o.w), o.ko] })));
 }
+
+/* ── 읽기 보기 만들기: JLPT 처럼 탁음 · 장음 · 촉음만 다른 읽기와 같은 한자의 다른 읽기를 섞는다 ── */
+const PAIRS = ['かが', 'きぎ', 'くぐ', 'けげ', 'こご', 'さざ', 'しじ', 'すず', 'せぜ', 'そぞ', 'ただ', 'てで', 'とど', 'はば', 'ひび', 'ふぶ', 'へべ', 'ほぼ'];
+const FLIP = {}; for (const [a, b] of PAIRS) { FLIP[a] = b; FLIP[b] = a; }
+const O_ROW = 'おこごそぞとどのほぼぽもよろょゅうくぐすずつぬふぶぷむゆる', E_ROW = 'えけげせぜてでねへべぺめれ';
+function twist(r) {
+  const out = new Set(), at = (i, n, x) => out.add(r.slice(0, i) + x + r.slice(i + n));
+  for (let i = 0; i < r.length; i++) {
+    const c = r[i], p = r[i - 1] || '';
+    if (FLIP[c]) at(i, 1, FLIP[c]);
+    if (c === 'ょ') at(i, 1, 'ゅ');
+    if (c === 'ゅ') at(i, 1, 'ょ');
+    if (c === 'っ') at(i, 1, '');
+    if (c === 'う' && O_ROW.includes(p) && p) at(i, 1, '');
+    if (c === 'い' && E_ROW.includes(p) && p) at(i, 1, '');
+    if ('ょゅこそとのほもよろ'.includes(c) && !'うっん'.includes(r[i + 1] || '_') && r.length > 1) at(i + 1, 0, 'う');
+  }
+  return [...out].filter(x => x && !/^[んっ]/.test(x));
+}
+const HOMO = {}, SOUNDS = {};                          // 같은 표기의 다른 읽기(답이 될 수 있어 뺀다) · 한 글자 한자의 여러 읽기
+for (const w of Object.values(BY)) {
+  (HOMO[plain(w.w)] ??= new Set()).add(kana(w.w));
+  for (const [, k, r] of w.w.matchAll(RUBY)) if (k.length === 1) (SOUNDS[k] ??= new Set()).add(r);
+}
+const ODD = /っ($|[^かきくけこさしすせそたちつてとぱぴぷぺぽ])/;     // 일본어에 없는 소리
+function readCands(w) {
+  const right = kana(w.w), parts = [...w.w.matchAll(RUBY)], near = new Set(), swap = new Set(), tail = new Set();
+  const put = (set, m, x) => set.add(kana(w.w.slice(0, m.index) + x + w.w.slice(m.index + m[0].length)));
+  for (const m of parts) {
+    for (const x of twist(m[2])) put(near, m, x);
+    for (const x of SOUNDS[m[1]] || []) put(swap, m, x);
+  }
+  const end = w.w.match(/[^\]]*$/)[0];
+  if (end) for (const o of WORDS[w.lv]) if (o.w.includes('[') && o.w.endsWith(']' + end)) tail.add(kana(o.w));
+  const no = new Set([right, ...HOMO[plain(w.w)], ...(w.alt || [])]);
+  return [near, swap, tail].map(s => [...s].filter(x => !no.has(x) && !ODD.test(x)));
+}
+const alike = (a, b) => {
+  let p = 0, q = 0;
+  while (p < a.length && a[p] === b[p]) p++;
+  while (q < a.length && a[a.length - 1 - q] === b[b.length - 1 - q]) q++;
+  return p + q - Math.abs(a.length - b.length);
+};
+function readOpts(w) {
+  const right = kana(w.w), [near, swap, tail] = readCands(w).map(shuffle), got = [];
+  const take = (list, n) => { for (const x of list) if (n > 0 && got.length < 3 && !got.includes(x)) { got.push(x); n--; } };
+  take(swap, 1); take(near, 2); take(tail, 1); take(near, 3); take(swap, 3); take(tail, 3);
+  if (got.length < 3) {                                // 짧은 읽기 — 앞뒤 소리가 닮은 다른 단어로 채운다
+    const no = new Set([right, ...HOMO[plain(w.w)], ...(w.alt || [])]);
+    take(shuffle(WORDS[w.lv].filter(o => o.w.includes('[') && !no.has(kana(o.w)))).map(o => kana(o.w))
+      .sort((a, b) => alike(b, right) - alike(a, right)), 3);
+  }
+  return shuffle([{ id: w.id, text: right, subs: [plain(w.w)] }, ...got.map((x, i) => ({ id: 'x' + i, text: x, subs: [] }))]);
+}
+
 function answer(id) {
   if (picked) return;
   picked = id;
-  if (id === deck[0].id) flip(known, 'known', id, true);
+  const w = deck[0], b = cur(), again = b.known.has(w.id);
+  if (id === w.id) {
+    const s = again ? (b.rev[w.id]?.s ?? 0) + 1 : 0;
+    learn(b, w.id, s);
+    if (!again) { const log = dayLog(); if (!log.ids.includes(w.id)) log.ids.push(w.id); write(dayKey(), log); }
+    note = s >= STEPS.length ? '정답. 복습을 모두 마쳤습니다.' : again ? `정답. ${STEPS[s]}일 뒤에 다시 묻습니다.` : `정답. 외운 단어로 옮기고 ${STEPS[s]}일 뒤에 다시 묻습니다.`;
+  } else {
+    if (again) forget(b, w.id);
+    note = again ? '오답. 못 외운 단어로 돌아갔습니다.' : '오답. 이 단어는 뒤에서 다시 나옵니다.';
+  }
   render(); $('.go')?.focus({ preventScroll: true });
 }
 function next() {
   const w = deck.shift();
-  if (w && !known.has(w.id)) deck.push(w);
+  if (w && (!cur().known.has(w.id) || due(w.id))) deck.push(w);
   hush(); ask(); render(); scrollTo(0, 0);
 }
 
@@ -132,32 +237,40 @@ const readings = g => [
 ].filter(Boolean).join('<br>');
 
 function cardView() {
-  const all = words(), w = deck[0], kn = all.filter(x => known.has(x.id)).length;
-  if (!all.length) return `<div class="empty"><h2>${JPN[level].name} 단어가 아직 없습니다</h2><p>캡처나 PDF를 라임에게 주면<br>이 단계에 퀴즈가 생깁니다.</p></div>`;
-  const bar = `<div class="bar"><span class="count">외움 <b>${kn}</b> / ${all.length}</span>${gradePick()}
+  if (!WORDS[level].length) return `<div class="empty"><h2>${JPN[level].name} 단어가 아직 없습니다</h2><p>캡처나 PDF를 라임에게 주면<br>이 단계에 퀴즈가 생깁니다.</p></div>`;
+  const all = quizWords(), w = deck[0], kn = all.filter(x => cur().known.has(x.id)).length;
+  const log = dayLog(), left = all.filter(x => due(x.id)).length, limited = goal && !onlyMarks;
+  const seg = (v, n) => `<button data-act="mode" data-v="${v}" aria-pressed="${mode === v}">${n}</button>`;
+  const bar = `<div class="stat"><button data-act="goal" aria-label="하루 분량 바꾸기, 지금 ${goal ? goal + '개' : '제한 없음'}">${
+      limited ? `오늘 <b>${log.ids.length}</b> / ${target(log)}` : `오늘 <b>${log.ids.length}</b>개`}<i>${goal ? `하루 ${goal}개` : '제한 없음'}</i></button>
+      ${left ? `<span>복습 <b>${left}</b></span>` : ''}<span class="r">외움 <b>${kn}</b> / ${all.length}</span></div>
+    ${limited ? `<div class="gauge"><i style="width:${Math.min(100, log.ids.length / target(log) * 100)}%"></i></div>` : ''}
+    <div class="bar"><div class="seg" role="group" aria-label="퀴즈 종류">${seg('blank', '빈칸')}${seg('read', '읽기')}</div><span class="gap"></span>${gradePick()}
     <button class="pill" data-act="onlymarks" aria-pressed="${onlyMarks}">책갈피만</button>
     <button class="pill" data-act="shuffle">${ICON.mix}셔플</button></div>`;
   if (!w) {
-    const none = onlyMarks && !all.some(x => marks.has(x.id));
-    return bar + (none
-      ? `<div class="empty"><h2>책갈피한 단어가 없습니다</h2><p>카드 오른쪽 위 책갈피를 누르면 여기에 모입니다.</p><button class="pill" data-act="onlymarks">전체 단어로 풀기</button></div>`
-      : `<div class="empty"><h2>${onlyMarks ? '책갈피한 단어를' : '이 단계의 단어를'} 모두 외웠습니다</h2><p>리스트에서 「외움」을 다시 누르면 퀴즈에 돌아옵니다.</p><button class="pill" data-act="seeknown">외운 단어 보기</button></div>`);
+    const end = (h, p, b) => bar + `<div class="empty"><h2>${h}</h2><p>${p}</p>${b}</div>`;
+    if (onlyMarks && !all.some(x => marks.has(x.id))) return end('책갈피한 단어가 없습니다', '카드 오른쪽 위 책갈피를 누르면 여기에 모입니다.', '<button class="pill" data-act="onlymarks">전체 단어로 풀기</button>');
+    if (limited && kn < all.length) return end('오늘 분량을 마쳤습니다', `오늘 ${log.ids.length}개를 외웠습니다. 남은 단어는 ${all.length - kn}개입니다.`, `<button class="go more" data-act="more">${goal}개 더 풀기</button>`);
+    return end(`${onlyMarks ? '책갈피한 단어를' : '이 단계의 단어를'} 모두 외웠습니다`, '복습할 날이 되면 퀴즈에 다시 나옵니다.', '<button class="pill" data-act="seeknown">외운 단어 보기</button>');
   }
-  const [a, b, c] = split(w), ok = picked === w.id;
+  const [a, b, c] = split(w), ok = picked === w.id, reading = mode === 'read';
   const slot = picked ? `<span class="hit ${ok ? 'ok' : 'no'}">${ruby(b)}</span>`
-    : `<span class="cells" role="img" aria-label="빈칸"><i></i><i></i><i></i></span>`;
+    : reading ? `<span class="target">${plain(b)}</span>`
+    : '<span class="cells" role="img" aria-label="빈칸"><i></i><i></i><i></i></span>';
+  const tag = due(w.id) && !picked ? '<span class="tag">복습</span>' : '';
   return bar + `<section class="card">
-    <div class="top"><span class="ask">${w.ko}</span>${markBtn(w)}</div>
+    <div class="top"><span class="ask">${reading ? `<span class="big" lang="ja">${plain(w.w)}</span> <small>${w.ko}</small>` : w.ko} ${tag}</span>${markBtn(w)}</div>
     <p class="sent" lang="ja">${ruby(a)}${slot}${ruby(c)}</p>
     <div class="row"><p>${w.exko}</p>${soundBtn('saysent', w.id, '예문 듣기')}</div>
-    ${picked ? `<p class="note ${ok ? 'ok' : ''}" role="status">${ok ? '정답. 외운 단어로 옮겼습니다.' : '오답. 이 단어는 뒤에서 다시 나옵니다.'}</p>` : ''}
-    ${picked ? `<div class="answer">${w.g.kanji ? `<div class="kan" lang="ja"><span>${w.g.kanji}</span></div>` : ''}
+    ${picked ? `<p class="note ${ok ? 'ok' : ''}" role="status">${note}</p>
+    <div class="answer">${w.g.kanji ? `<div class="kan" lang="ja"><span>${w.g.kanji}</span></div>` : ''}
       <div><span class="w" lang="ja">${ruby(w.w)}</span>${w.type ? ` <span class="meta ${typeCls[w.type]}">${typeName[w.type]}</span>` : ''}
       <div class="meta">${w.g.hunum || w.g.title || ''}<br>${readings(w.g)}</div></div>
       ${soundBtn('sayword', w.id, '단어 듣기')}</div>` : ''}
   </section>
   <div class="opts">${opts.map(o => `<button lang="ja" data-act="pick" data-id="${o.id}" ${picked ? 'disabled' : ''}
-    class="${picked ? (o === w ? 'right' : o.id === picked ? 'wrong' : '') : ''}"><span>${plain(o.w)}</span>${picked ? `<small>${kana(o.w)}</small><small lang="ko">${o.ko}</small>` : ''}</button>`).join('')}</div>
+    class="${picked ? (o.id === w.id ? 'right' : o.id === picked ? 'wrong' : '') : ''}"><span>${o.text}</span>${picked ? o.subs.map(x => `<small>${x}</small>`).join('') : ''}</button>`).join('')}</div>
   <button class="go ${picked ? '' : 'quiet'}" data-act="next">${picked ? '다음' : '건너뛰기'}</button>`;
 }
 
@@ -179,7 +292,7 @@ function fillList() {
       ${ws.map(w => {
         const [a, b, c] = split(w), op = opened.has(w.id);
         return `<div class="item"><div class="line">
-          <button class="open" data-act="open" data-id="${w.id}" aria-expanded="${op}"><span class="w" lang="ja">${ruby(w.w)}</span><span class="ko">${w.type ? `<span class="${typeCls[w.type]}">${w.type}</span> ` : ''}${w.ko}</span></button>
+          <button class="open" data-act="open" data-id="${w.id}" aria-expanded="${op}"><span class="w" lang="ja">${ruby(w.w)}</span><span class="ko">${w.type ? `<span class="${typeCls[w.type]}">${w.type}</span> ` : ''}${w.ko}${BOOKS.read.known.has(w.id) ? ' <span class="readok">읽기 ✓</span>' : ''}</span></button>
           ${soundBtn('sayword', w.id, '단어 듣기')}${markBtn(w)}
           <button class="know" data-act="know" data-id="${w.id}" aria-pressed="${known.has(w.id)}">외움</button></div>
           ${op ? `<div class="exa"><div class="row"><span class="sent" lang="ja">${ruby(a)}<b>${ruby(b)}</b>${ruby(c)}</span>${soundBtn('sayfull', w.id, '예문 듣기')}</div><p class="ko">${w.exko}</p></div>` : ''}</div>`;
@@ -225,7 +338,14 @@ const ACT = {
   filter(v) { filter = v; fillList(); },
   open(v, id) { opened.has(id) ? opened.delete(id) : opened.add(id); fillList(); },
   mark(v, id) { flip(marks, 'marks', id); view === 'list' ? fillList() : render(); },
-  know(v, id) { flip(known, 'known', id); fillList(); },
+  know(v, id) {                                       // 리스트의 외움은 빈칸 · 읽기를 함께 바꾼다
+    const off = known.has(id);
+    for (const b of Object.values(BOOKS)) off ? forget(b, id) : b.known.has(id) || (b.suffix && !BY[id].w.includes('[')) || learn(b, id);
+    fillList();
+  },
+  mode(v) { mode = v; write('mode', v); hush(); deal(); render(); },
+  goal() { goal = GOALS[(GOALS.indexOf(goal) + 1) % GOALS.length]; write('goal', goal); hush(); deal(); render(); },
+  more() { const log = dayLog(); log.extra += goal; write(dayKey(), log); deal(); render(); },
   sayword: (v, id) => sayWord(BY[id]),
   sayfull: (v, id) => saySentence(BY[id], true),
   saysent: (v, id) => saySentence(BY[id], !!picked)    // 풀기 전에는 빈칸을 읽지 않는다
@@ -235,6 +355,11 @@ document.addEventListener('click', e => {
   if (b && !b.disabled) ACT[b.dataset.act](b.dataset.v, b.dataset.id);
 });
 document.addEventListener('input', e => { if (e.target.id === 'q') { query = e.target.value; fillList(); } });
+
+/* 앱을 켜 둔 채 날이 바뀌면 새 하루 분량과 복습을 편다 */
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && dealt !== today() && view === 'card') { deal(); render(); }
+});
 
 deal(); render(); paintTheme();
 /* 홈 화면 앱은 다시 열어도 새로고침되지 않는다 — 열 때마다 새 버전을 확인하고, 있으면 한 번 새로 읽는다 */
