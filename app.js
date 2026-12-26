@@ -178,7 +178,7 @@ const planDue = () => { const due = allDue(), on = new Set(revPlan(due).plan); r
 const todayDue = () => planDue().filter(x => inUnit(x.w));
 const backlog = () => allDue().length - planDue().length;   // 오늘 몫에 들지 않아 밀린 단어
 const dueIn = k => todayDue().filter(x => x.k === k).length;
-let lateOn = false, lateAll = 0;                                    // 지난 학습에서 못 푼 단어를 푸는 중
+let lateOn = false;                                    // 지난 학습에서 못 푼 단어를 푸는 중
 const dayKey = () => `day.${level}.${kind()}`;
 function dayLog() {
   const r = read(dayKey(), null);
@@ -194,7 +194,7 @@ function deal() {
   if (level === 'ilm') return;
   const last = deck[0];
   dealt = today(); hanDeck = shuffle(hanDue()); hanOpen = false;
-  deck = mixUp(pool()); if (lateOn) lateAll = deck.length;
+  deck = mixUp(pool());
   if (deck.length > 1 && deck[0] === last) putBack(deck.shift());
   ask();
 }
@@ -381,10 +381,17 @@ function yomi(g) {
   const line = (k, name, cls) => g[k]?.length ? `<div class="yomi"><span class="${cls}">${name}</span><p lang="ja">${g[k].map(x => `<span>${x.replace(/\((.*?)\)/g, '<i>$1</i>')}</span>`).join('')}</p><button class="icon" data-act="sayhan" data-v="${k}" data-id="${g.kanji}" aria-label="${name} 듣기">${ICON.sound}</button></div>` : '';
   return line('on', '음독', 't-on') + line('kun', '훈독', 't-kun');
 }
-/* 상용한자 화면의 맨 위 — 제목 · 오늘 한 것 · 진행바. 학습 · 퀴즈 · 복습이 모두 같은 모양이다 */
+/* 상용한자 화면의 맨 위 — 왼쪽은 하루 목표에 견준 오늘 개수(넘으면 무지개, 계속 센다), 오른쪽은 지금 보는 unit 에서 외운 개수 */
 const STEP = { study: '학습', quiz: '퀴즈', review: '복습' };
-const topBar = (label, n, all, unitWord, side) => `<div class="bar"><h2 class="mode">${STEP[step]}</h2><span class="gap"></span><span class="meta today">${label} <b>${n}</b> / ${all}${unitWord}</span><span class="meta today">${side}</span></div>
-    <div class="gauge"><i style="width:${all ? n / all * 100 : 0}%"></i></div>${unitPick()}`;
+function topBar(n, goal, u, what) {
+  u = unit() || u || quizGroups().at(-1)?.unit || 1;
+  const all = what === 'han' ? [...new Set(UNITS[u].map(w => w.g))] : UNITS[u].filter(w => asks(what, w)), on = all.filter(x => what === 'han' ? han.has(x.kanji) : BOOKS[what].known.has(x.id)).length, tail = what === 'han' ? '자' : '';
+  return `<div class="bar"><h2 class="mode">${STEP[step]}</h2><span class="gap"></span><span class="meta today">오늘 <b>${n}</b> / ${goal}${tail}</span><span class="meta today">unit${u} <b>${on}</b> / ${all.length}${tail}</span></div>
+    <div class="gauge ${n > goal ? 'over' : ''}"><i style="width:${goal ? Math.min(100, n / goal * 100) : 0}%"></i></div>${unitPick()}`;
+}
+/* 오늘 한 것 = 오늘 세트에서 외운 것 + 세트 밖에서 오늘 외운 것(unit 을 골라 풀거나 지난 단어를 푼 것) */
+const didHan = () => { const s = daySet(), on = [...s.ks, ...s.add].filter(k => han.has(k)); return new Set([...on, ...hanLog().ids]).size; };
+const didQuiz = k => new Set([...setWords(k).filter(w => BOOKS[k].known.has(w.id)).map(w => w.id), ...dayLog().ids]).size;
 const hanPassed = () => { const l = read('day.hanrev', null); return l?.d === today() ? l.ids : []; };   // 오늘 복습에서 통과한 한자
 /* 복습 칸의 빈칸 · 읽기 · 한자 고르기 */
 const revSeg = () => `<div class="seg" role="group" aria-label="복습 종류">${[['han', '한자', hanDue().length], ['blank', '빈칸', dueIn('blank')], ['read', '읽기', dueIn('read')]].map(([k, n, c]) =>
@@ -398,14 +405,14 @@ function revEnd() {
     || '<button class="pill" data-act="step" data-v="quiz">퀴즈로 가기</button>';
 }
 function hanReview() {
-  const g = hanDeck[0], done = JPN.joyo.groups.filter(x => inUnit({ g: x }) && hanPassed().includes(x.kanji) && !hanDeck.includes(x)).length, bar = `${topBar('오늘', done, done + hanDeck.length, '자', `학습 <b>${han.size}</b> / ${JPN.joyo.groups.length}`)}<div class="bar">${revSeg()}</div>`;
+  const g = hanDeck[0], done = JPN.joyo.groups.filter(x => inUnit({ g: x }) && hanPassed().includes(x.kanji) && !hanDeck.includes(x)).length, bar = `${topBar(done, done + hanDeck.length, g?.unit, 'han')}<div class="bar">${revSeg()}</div>`;
   if (!g) return bar + `<div class="empty"><h2>지금 복습할 한자가 없습니다</h2><p>학습한 한자는 3일, 7일, 30일 뒤에 여기에 나옵니다.</p>${revEnd()}</div>`;
   return bar + `<section class="card study"><div class="hanja" lang="ja">${g.kanji}</div>${hanOpen ? `<h2>${g.hunum}</h2>${yomi(g)}` : '<button class="veil hanveil" data-act="hanopen">뜻과 읽기 보기</button>'}</section>
     ${hanOpen ? '<div class="deck two"><button class="know hango" data-act="hancheck" data-v="0">몰랐음</button><button class="know hango" data-act="hancheck" data-v="1">알고 있음</button></div>' : ''}`;
 }
 function studyView() {
   const set = studySet(), n = set.filter(g => han.has(g.kanji)).length, all = JPN.joyo.groups, free = unit(), got = all.filter(g => han.has(g.kanji)).length;
-  const bar = `${topBar(free ? unitName(free) : '오늘', n, set.length, '자', `학습 <b>${got}</b> / ${all.length}`)}${free && grade() ? `<div class="bar"><span class="gap"></span>${gradePick()}</div>` : ''}`;
+  const now = set.find(x => x.kanji === hanNow) || set.find(x => !han.has(x.kanji)) || set.at(-1), bar = `${topBar(didHan(), STUDY_DAY, now?.unit, 'han')}${free && grade() ? `<div class="bar"><span class="gap"></span>${gradePick()}</div>` : ''}`;
   if (n === set.length && !hanAgain) return bar + `<div class="empty"><h2>${!set.length ? free ? '여기에 해당하는 한자가 없습니다' : '한자를 모두 학습했습니다' : free ? `${unitName(free)} 한자를 모두 학습했습니다` : '오늘 학습을 마쳤습니다'}</h2>
     <p lang="ja" class="hanlist">${set.map(g => g.kanji).join(' ')}</p><button class="go more" data-act="step" data-v="quiz">퀴즈 풀기</button>
     ${n ? '<button class="pill" data-act="hanagain">오늘 한자 다시 보기</button>' : ''}${!free && got < all.length ? `<button class="pill" data-act="hanmore">${Math.min(STUDY_MORE, all.length - got)}자 더 학습하기</button>` : ''}</div>`;
@@ -423,12 +430,10 @@ function cardView() {
   const all = quizWords(), w = deck[0], kn = all.filter(x => cur().known.has(x.id)).length;
   const rv = reviewing(), left = rv ? deck.filter(x => !cur().known.has(x.id) || due(x.id)).length : level === 'joyo' ? 0 : all.filter(x => due(x.id)).length, set = bySet() ? planWords(kind()) : null, got = set ? set.filter(x => cur().known.has(x.id)).length : 0;
   const seg = (v, n) => `<button data-act="mode" data-v="${v}" aria-pressed="${mode === v}">${n}</button>`;
-  /* 진행바: 오늘 퀴즈 · 오늘 복습 · 지난 단어 묶음. unit 이나 책갈피로 풀 때는 그 안에서 외운 만큼 */
   const joyoTop = () => {
-    const side = `외움 <b>${kn}</b> / ${all.length}`, some = all.filter(x => !onlyMarks || marks.has(x.id));
-    if (rv) { const mine = revPlan().plan.filter(x => x.startsWith(kind() + ' ')).map(x => BY[x.slice(kind().length + 1)]).filter(x => x && inUnit(x) && (!onlyMarks || marks.has(x.id))).length; return topBar('오늘', Math.max(0, mine - left), mine, '', side); }
-    if (set && lateOn) return topBar('지난 단어', lateAll - deck.filter(x => !cur().known.has(x.id)).length, lateAll, '', side);
-    return set ? topBar('오늘', got, set.length, '', side) : topBar(onlyMarks ? '책갈피' : unitName(unit()), some.filter(x => cur().known.has(x.id)).length, some.length, '', `오늘 <b>${dayLog().ids.length}</b>`);
+    if (!rv) return topBar(didQuiz(kind()), QUIZ_DAY, w?.g.unit, kind());
+    const plan = revPlan().plan, mine = l => l.filter(x => x.startsWith(kind() + ' ')).map(x => BY[x.slice(kind().length + 1)]).filter(x => x && inUnit(x) && (!onlyMarks || marks.has(x.id))).length;
+    return topBar(Math.max(0, mine(plan) - left), mine(plan.slice(0, REV_DAY)) || mine(plan), w?.g.unit, kind());   // 「더 하기」로 늘린 몫은 초과로 센다
   };
   const bar = `${level === 'joyo' ? joyoTop() : `<div class="stat"><span>오늘 <b>${dayLog().ids.length}</b>개</span>${left ? `<span>복습 <b>${left}</b></span>` : ''}<span class="r">외움 <b>${kn}</b> / ${all.length}</span></div>`}
     <div class="bar">${rv ? revSeg() : canRead() ? `<div class="seg" role="group" aria-label="퀴즈 종류">${seg('blank', '빈칸')}${seg('read', '읽기')}</div>` : ''}<span class="gap"></span>${set || rv ? '' : gradePick()}
