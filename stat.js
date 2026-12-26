@@ -4,7 +4,7 @@
 function makeSTAT() {
   const DAILY = 3, sum = (d, ...ks) => ks.reduce((n, k) => n + (d[k] || 0), 0);
   const UNIT_ALL = Math.max(30, ...Object.keys(UNITS));     // 책은 모두 30 unit. 아직 자료가 없는 unit 은 흐린 칸으로 둔다
-  let back = 0, sel = today(), selU = 0, selL = 0;         // selU · selL = 고른 칸. 0 이면 아직 다 못 외운 첫 칸
+  let back = 0, sel = 0, selU = 0, selL = 0;         // sel = 말풍선을 띄운 날(없으면 0). selU · selL = 고른 칸. 0 이면 아직 다 못 외운 첫 칸
   const dateOf = d => new Date(d * 864e5), name = d => { const t = dateOf(d); return `${t.getUTCMonth() + 1}월 ${t.getUTCDate()}일 ${'일월화수목금토'[t.getUTCDay()]}요일`; };
   const solved = d => LEVELS.reduce((n, l) => n + sum(d, l, l + 'R'), sum(d, 'han', 'ilmk', 'ilm', 'rev'));
   const both = d => !!d.joyoAll && (d.ilmk || 0) >= DAILY;     // 상용한자 학습 · 빈칸 · 읽기와 일무따 외움을 모두 채운 날
@@ -22,10 +22,22 @@ function makeSTAT() {
     while (did(d)) { n++; d--; }
     return n;
   }
-  function detail(log) {
-    const d = log[sel] || {}, parts = [['상용한자 학습', d.han], ...LEVELS.flatMap(l => [[JPN[l].name + (d[l + 'R'] ? ' 빈칸' : ''), d[l]], [JPN[l].name + ' 읽기', d[l + 'R']]]), ['일무따 외움', d.ilmk], ['일무따 퀴즈', d.ilm], ['복습', d.rev], ['들은 문장', d.heard]].filter(x => x[1]);
-    return `<p class="day"><b>${name(sel)}</b> ${parts.length ? parts.map(([k, n]) => `<span>${k} ${n}</span>`).join('') : '<span>기록 없음</span>'}</p>`;
+  /* 하루 기록 — 첫 줄은 상용한자, 나머지는 한 것만 짧게 잇는다 */
+  function detail(log, day) {
+    const d = log[day] || {}, item = (k, v) => `<span><em>${k}</em>${v}</span>`, one = (...xs) => { const on = xs.filter(x => x[1]); return on.map(([t, n]) => on.length > 1 || t === '퀴즈' ? `${t} <b>${n}</b>` : `<b>${n}</b>`).join(' / '); };
+    const joyo = d.han || d.joyo || d.joyoR ? item('상용한자', [['학습', d.han], ['빈칸', d.joyo], ['읽기', d.joyoR]].map(([t, n]) => `${t} <b>${n || 0}</b>`).join(' / ')) : '';
+    const rest = [['일무따', one(['외움', d.ilmk], ['퀴즈', d.ilm])], ...LEVELS.filter(l => l !== 'joyo').map(l => [JPN[l].name, one(['', sum(d, l, l + 'R')])]), ['복습', one(['', d.rev])], ['들은 문장', one(['', d.heard])]].filter(x => x[1]);
+    return `<strong>${name(day)}</strong>${joyo ? `<p>${joyo}</p>` : ''}${rest.length ? `<p>${rest.map(x => item(...x)).join('')}</p>` : ''}${joyo || rest.length ? '' : '<p>기록 없음</p>'}`;
   }
+  /* 날짜를 누르면 그 칸 위에 뜨는 말풍선. 카드 밖으로 나가지 않게 옆으로 민다 */
+  function place() {
+    const b = $('.bubble'), c = $('.cal [aria-pressed=true]'); if (!b || !c) return;
+    const mid = c.offsetLeft + c.offsetWidth / 2, x = Math.max(0, Math.min(b.parentNode.clientWidth - b.offsetWidth, mid - b.offsetWidth / 2));
+    b.style.left = x + 'px'; b.style.top = c.offsetTop - b.offsetHeight - 9 + 'px'; b.style.setProperty('--at', mid - x + 'px');
+  }
+  const unpop = () => { if (!sel) return; sel = 0; $('.bubble')?.remove(); $('.cal [aria-pressed=true]')?.setAttribute('aria-pressed', 'false'); };
+  document.addEventListener('click', e => { if (sel && !e.target.closest('.cal button, .bubble')) unpop(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') unpop(); });
   function calendar(log) {
     const now = dateOf(today()), first = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - back, 1), f = new Date(first), y = f.getUTCFullYear(), m = f.getUTCMonth();
     const start = first / 864e5, days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), cells = [];
@@ -35,8 +47,8 @@ function makeSTAT() {
       cells.push(`<button data-act="stat" data-v="day" data-id="${d}" class="l${lv}" ${d > today() ? 'disabled' : ''} ${d === today() ? 'aria-current="date"' : ''} aria-pressed="${d === sel}" aria-label="${name(d)}, 학습 ${n}개${lv === 4 ? ', 100개 초과' : ''}${both(r) ? ', 하루 분량 완료' : ''}"><span>${i + 1}</span><small>${both(r) ? '✓' : n || ''}</small></button>`);
     }
     return `<div class="calhead"><button class="icon" data-act="stat" data-v="move" data-id="1" aria-label="지난달">${ARROW('M14.500 6l-6 6 6 6')}</button><b>${y}년 ${m + 1}월</b><button class="icon" data-act="stat" data-v="move" data-id="-1" aria-label="다음 달" ${back ? '' : 'disabled'}>${ARROW('M9.500 6l6 6-6 6')}</button></div>
-      <div class="cal">${[...'일월화수목금토'].map(x => `<i>${x}</i>`).join('')}${cells.join('')}</div>${detail(log)}
-      <p class="key"><span class="l1"></span>1개~ <span class="l2"></span>20개~ <span class="l3"></span>40개~ <span class="l4"></span>100개 초과<span class="r">✓ 하루 분량 완료</span></p>`;
+      <div class="cal">${[...'일월화수목금토'].map(x => `<i>${x}</i>`).join('')}${cells.join('')}${sel ? `<div class="bubble" role="status">${detail(log, sel)}</div>` : ''}</div><div class="today-log">${detail(log, today())}</div>
+      <p class="key">${[['少', '적음'], ['中', '중간'], ['多', '많음'], ['超過', '초과']].map(([k, t], i) => `<span class="l${i + 1}"></span><i lang="ja" title="${t}">${k}</i>`).join('')}</p>`;
   }
   const ARROW = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 
@@ -72,6 +84,7 @@ function makeSTAT() {
       <section class="card stats">${fold('ilm', '일무따 진도', '60과', () => ilm ? rings('lesson', ilm.lessons, ['단어', '문장'], selL, i => `${i}과`) + '<p class="meta">퀴즈에서 한 번에 맞혔거나 「외움」을 누른 것을 셉니다.</p>' : '<p class="meta">일무따 진도를 불러오는 중입니다.</p>')}</section>
       <section class="card stats">${fold('etc', '그 밖의 진도', '', () => `${row('생활표현', known('life', BOOKS.blank), WORDS.life.length, pct(known('life', BOOKS.blank), WORDS.life.length))}
         ${grades('exam').map(gr => { const all = WORDS.exam.filter(w => w.g.jlpt === gr).length, k = known('exam', BOOKS.blank, w => w.g.jlpt === gr); return row('시험필수 ' + gr, k, all, pct(k, all)); }).join('')}`)}</section>`;
+    place();
   }
-  return { draw, act(v, id) { if (v === 'move') { back = Math.max(0, back + +id); } else if (v === 'fold') flip(shut, 'fold', id); else if (v === 'unit') selU = +id; else if (v === 'lesson') selL = +id; else sel = +id; const y = scrollY; draw(); scrollTo(0, y); }, enter() { back = 0; sel = today(); selU = selL = 0; } };
+  return { draw, act(v, id) { if (v === 'move') { back = Math.max(0, back + +id); sel = 0; } else if (v === 'fold') flip(shut, 'fold', id); else if (v === 'unit') selU = +id; else if (v === 'lesson') selL = +id; else sel = sel === +id ? 0 : +id; const y = scrollY; draw(); scrollTo(0, y); }, enter() { back = sel = 0; selU = selL = 0; } };
 }

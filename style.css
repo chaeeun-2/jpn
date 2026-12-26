@@ -171,17 +171,21 @@ p.more{text-align:center;padding:14px}
 .tiles b{display:block;font-size:20px;line-height:1.3} .tiles span{font-size:12px;color:var(--sub)}
 .stats>.meta{font-size:13px;margin-top:8px}
 .calhead{display:flex;align-items:center;justify-content:space-between} .calhead .icon:disabled{opacity:.3}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
 .cal i{font-style:normal;font-size:12px;color:var(--sub)}
 .cal button{position:relative;isolation:isolate;height:46px;padding:0;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;line-height:1.25}
 .cal small{font-size:11px;min-height:14px} .cal button:disabled{color:var(--sub);opacity:.5;cursor:default}
-.cal button::before,.key span:not(.r){background:var(--ok)}
+.cal button::before,.key span{background:var(--ok)}
 .cal button::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:8px;opacity:0}
 .cal .l1::before,.key .l1{opacity:.2!important} .cal .l2::before,.key .l2{opacity:.45!important} .cal .l3::before,.key .l3{opacity:.75!important}
-.cal .l4::before,.key span.l4:not(.r){background:linear-gradient(135deg,var(--rainbow));opacity:.6!important} .cal .l4{font-weight:700}
+.cal .l4::before,.key span.l4{background:linear-gradient(135deg,var(--rainbow));opacity:.6!important} .cal .l4{font-weight:700}
 .cal [aria-current] span{font-weight:700;text-decoration:underline;text-underline-offset:3px} .cal [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
 .day{font-size:14px;margin-top:12px;display:flex;flex-wrap:wrap;gap:2px 12px} .day b{width:100%} .day span{color:var(--sub)}
-.key{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--sub);margin-top:10px} .key span:not(.r){width:12px;height:12px;border-radius:3px} .key span:not(.r):not(:first-child){margin-left:6px} .key .r{margin-left:auto}
+.today-log{margin-top:12px} .today-log,.bubble{font-size:14px;line-height:1.6;color:var(--sub);text-align:left} .today-log strong,.bubble strong{display:block;color:var(--ink)}
+.today-log p,.bubble p{display:flex;flex-wrap:wrap;gap:0 16px} .today-log p span,.bubble p span{white-space:nowrap} .today-log em,.bubble em{font-style:normal;color:var(--ink)} .today-log em::after,.bubble em::after{content:"|";margin:0 7px;color:var(--line)} .today-log p b,.bubble p b{color:var(--ink)}
+.bubble{position:absolute;z-index:2;width:max-content;max-width:100%;padding:9px 13px 10px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgb(10 18 24/.24)}
+.bubble::after{content:"";position:absolute;left:var(--at);bottom:-6px;width:10px;height:10px;margin-left:-5px;background:inherit;border:solid var(--line);border-width:0 1px 1px 0;transform:rotate(45deg)}
+.key{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub);margin-top:10px} .key span{width:12px;height:12px;border-radius:3px} .key i{font-style:normal;margin-right:10px}
 
 /* 일무따 탭의 고르기 상자 */
 #ilmtab{display:flex;align-items:center;justify-content:center;gap:2px} #ilmtab svg{width:14px;height:14px;transition:transform .15s} #ilmtab[aria-expanded=true] svg{transform:rotate(180deg)}
