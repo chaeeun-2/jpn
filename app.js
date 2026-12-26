@@ -45,7 +45,10 @@ const book = suffix => {
 const BOOKS = { blank: book(''), read: book('R') };
 const known = BOOKS.blank.known;
 let mode = read('mode', 'blank') === 'read' ? 'read' : 'blank';
-const cur = () => BOOKS[mode];
+/* 한자가 거의 없는 단계(생활표현)에는 읽기 퀴즈가 없다 */
+const canRead = () => WORDS[level].filter(w => w.w.includes('[')).length * 5 >= WORDS[level].length;
+const kind = () => mode === 'read' && canRead() ? 'read' : 'blank';
+const cur = () => BOOKS[kind()];
 function learn(b, id, s = 0) {
   b.known.add(id); b.rev[id] = s < STEPS.length ? { s, d: today() + STEPS[s] } : { s };
   save(b);
@@ -88,7 +91,7 @@ function say(...parts) {
   if (!window.speechSynthesis) return toast('이 브라우저는 소리를 지원하지 않습니다');
   if (pickVoice() && !voice) return toast('기기에 일본어 음성이 없습니다. 설정에서 내려받아 주세요');
   speechSynthesis.cancel();
-  for (const p of parts.filter(p => /[^\s。、！？]/.test(p))) {
+  for (const p of parts.filter(p => /[^\s。、！？「」]/.test(p))) {
     const u = new SpeechSynthesisUtterance(p);
     u.lang = 'ja-JP'; u.rate = 0.9; if (voice) u.voice = voice;
     speechSynthesis.speak(u);
@@ -109,12 +112,12 @@ function saySentence(w, full) {
 }
 
 /* ── 카드 ── */
-const quizWords = () => mode === 'read' ? words().filter(w => w.w.includes('[')) : words();   // 가나뿐인 단어는 읽기를 묻지 않는다
+const quizWords = () => kind() === 'read' ? words().filter(w => w.w.includes('[')) : words();   // 가나뿐인 단어는 읽기를 묻지 않는다
 
 /* 하루 분량 — 오늘 새로 맞힌 단어 + 자료 순서대로 아직 못 외운 단어를 채워 goal 개. 0 은 제한 없음 */
 const GOALS = [10, 20, 30, 50, 0];
 let goal = GOALS.includes(read('goal', 20)) ? read('goal', 20) : 20;
-const dayKey = () => `day.${level}.${mode}`;
+const dayKey = () => `day.${level}.${kind()}`;
 function dayLog() {
   const r = read(dayKey(), null);
   return r && r.d === today() ? { ...r, ids: r.ids.filter(id => cur().known.has(id)) } : { d: today(), ids: [], extra: 0 };
@@ -136,7 +139,7 @@ function deal() {
 function ask() {
   picked = null; opts = []; note = '';
   const w = deck[0]; if (!w) return;
-  opts = mode === 'read' ? readOpts(w) : blankOpts(w);
+  opts = kind() === 'read' ? readOpts(w) : blankOpts(w);
 }
 function blankOpts(w) {
   // 보기: 같은 한자의 단어(시험필수는 같은 급수 · 같은 품사)를 먼저 쓴다. 문법상 둘 다 답이 되는 짝(大きい · 大きな)과 뜻이 같은 말은 뺀다
@@ -236,6 +239,9 @@ const readings = g => [
   g.kun?.length ? `<span class="t-kun">훈</span> <span lang="ja">${g.kun.join(' / ')}</span>` : ''
 ].filter(Boolean).join('<br>');
 
+/* 두 사람의 대화는 말하는 사람마다 줄을 바꾼다 */
+const talk = s => s.replace(/」「/g, '」<br>「');
+
 function cardView() {
   if (!WORDS[level].length) return `<div class="empty"><h2>${JPN[level].name} 단어가 아직 없습니다</h2><p>캡처나 PDF를 라임에게 주면<br>이 단계에 퀴즈가 생깁니다.</p></div>`;
   const all = quizWords(), w = deck[0], kn = all.filter(x => cur().known.has(x.id)).length;
@@ -245,7 +251,7 @@ function cardView() {
       limited ? `오늘 <b>${log.ids.length}</b> / ${target(log)}` : `오늘 <b>${log.ids.length}</b>개`}<i>${goal ? `하루 ${goal}개` : '제한 없음'}</i></button>
       ${left ? `<span>복습 <b>${left}</b></span>` : ''}<span class="r">외움 <b>${kn}</b> / ${all.length}</span></div>
     ${limited ? `<div class="gauge"><i style="width:${Math.min(100, log.ids.length / target(log) * 100)}%"></i></div>` : ''}
-    <div class="bar"><div class="seg" role="group" aria-label="퀴즈 종류">${seg('blank', '빈칸')}${seg('read', '읽기')}</div><span class="gap"></span>${gradePick()}
+    <div class="bar">${canRead() ? `<div class="seg" role="group" aria-label="퀴즈 종류">${seg('blank', '빈칸')}${seg('read', '읽기')}</div>` : ''}<span class="gap"></span>${gradePick()}
     <button class="pill" data-act="onlymarks" aria-pressed="${onlyMarks}">책갈피만</button>
     <button class="pill" data-act="shuffle">${ICON.mix}셔플</button></div>`;
   if (!w) {
@@ -254,15 +260,15 @@ function cardView() {
     if (limited && kn < all.length) return end('오늘 분량을 마쳤습니다', `오늘 ${log.ids.length}개를 외웠습니다. 남은 단어는 ${all.length - kn}개입니다.`, `<button class="go more" data-act="more">${goal}개 더 풀기</button>`);
     return end(`${onlyMarks ? '책갈피한 단어를' : '이 단계의 단어를'} 모두 외웠습니다`, '복습할 날이 되면 퀴즈에 다시 나옵니다.', '<button class="pill" data-act="seeknown">외운 단어 보기</button>');
   }
-  const [a, b, c] = split(w), ok = picked === w.id, reading = mode === 'read';
+  const [a, b, c] = split(w), ok = picked === w.id, reading = kind() === 'read';
   const slot = picked ? `<span class="hit ${ok ? 'ok' : 'no'}">${ruby(b)}</span>`
     : reading ? `<span class="target">${plain(b)}</span>`
     : '<span class="cells" role="img" aria-label="빈칸"><i></i><i></i><i></i></span>';
   const tag = due(w.id) && !picked ? '<span class="tag">복습</span>' : '';
   return bar + `<section class="card">
     <div class="top"><span class="ask">${reading ? `<span class="big" lang="ja">${plain(w.w)}</span> <small>${w.ko}</small>` : w.ko} ${tag}</span>${markBtn(w)}</div>
-    <p class="sent" lang="ja">${ruby(a)}${slot}${ruby(c)}</p>
-    <div class="row"><p>${w.exko}</p>${soundBtn('saysent', w.id, '예문 듣기')}</div>
+    <p class="sent" lang="ja">${talk(ruby(a))}${slot}${talk(ruby(c))}</p>
+    <div class="row"><p>${talk(w.exko)}</p>${soundBtn('saysent', w.id, '예문 듣기')}</div>
     ${picked ? `<p class="note ${ok ? 'ok' : ''}" role="status">${note}</p>
     <div class="answer">${w.g.kanji ? `<div class="kan" lang="ja"><span>${w.g.kanji}</span></div>` : ''}
       <div><span class="w" lang="ja">${ruby(w.w)}</span>${w.type ? ` <span class="meta ${typeCls[w.type]}">${typeName[w.type]}</span>` : ''}
@@ -270,7 +276,7 @@ function cardView() {
       ${soundBtn('sayword', w.id, '단어 듣기')}</div>` : ''}
   </section>
   <div class="opts">${opts.map(o => `<button lang="ja" data-act="pick" data-id="${o.id}" ${picked ? 'disabled' : ''}
-    class="${picked ? (o.id === w.id ? 'right' : o.id === picked ? 'wrong' : '') : ''}"><span>${o.text}</span>${picked ? o.subs.map(x => `<small>${x}</small>`).join('') : ''}</button>`).join('')}</div>
+    class="${picked ? (o.id === w.id ? 'right' : o.id === picked ? 'wrong' : '') : ''}"><span>${o.text}</span>${picked ? o.subs.filter(x => x !== o.text).map(x => `<small>${x}</small>`).join('') : ''}</button>`).join('')}</div>
   <button class="go ${picked ? '' : 'quiet'}" data-act="next">${picked ? '다음' : '건너뛰기'}</button>`;
 }
 
