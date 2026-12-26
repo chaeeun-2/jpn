@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>한자 퀴즈</title>
+<meta name="theme-color" content="#E8EEF0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111A21" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="한자 퀴즈">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="tabs" id="levels" role="group" aria-label="단계"></div></header>
+<main id="main"></main>
+<nav aria-label="보기">
+  <button data-act="view" data-v="card">카드</button>
+  <button data-act="view" data-v="list">리스트</button>
+</nav>
+<div id="toast" role="status"></div>
+<script src="words.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

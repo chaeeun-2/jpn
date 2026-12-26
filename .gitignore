@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+*.pyc
+# 캡처 · 책 자료는 공개 저장소에 올리지 않는다
+*.pdf
+/source/
+/*.png
+*.jpg
+*.jpeg
