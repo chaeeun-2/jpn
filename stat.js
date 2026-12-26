@@ -56,20 +56,26 @@ function makeSTAT() {
   /* 진도 카드는 제목을 눌러 닫고 연다. 닫은 것은 기기에 남는다 */
   const shut = new Set(read('fold', []));
   const fold = (k, name, side, body) => `<h2 class="fold"><button data-act="stat" data-v="fold" data-id="${k}" aria-expanded="${!shut.has(k)}">${name}<span>${side}</span>${ARROW('M6 9.500l6 6 6-6')}</button></h2>${shut.has(k) ? '' : body()}`;
-  /* 진도 칸 — 칸마다 고리 두 개(바깥 · 안)가 외운 만큼 찬다. cell = { no, name, a: [외움, 모두], b: [외움, 모두] }, 자료가 없으면 a 가 없다 */
+  /* 진도 칸 — 칸마다 고리 두 개(바깥 · 안)가 외운 만큼 찬다. cell = { no, name, a: [외움, 모두], b: [외움, 모두] }, 자료가 없으면 a 가 없다. 상용한자는 w: [학습, 모두] 도 있어 가운데에 물이 찬다 */
   const joyoCells = () => Array.from({ length: UNIT_ALL }, (_, i) => {
     const no = i + 1, ws = UNITS[no]; if (!ws) return { no };
     const rs = ws.filter(w => w.w.includes('[')), n = (b, l) => [l.filter(w => b.known.has(w.id)).length, l.length];
-    return { no, name: unitSpan(no), more: ((gs) => `학습 ${gs.filter(g => han.has(g.kanji)).length} / ${gs.length}자`)([...new Set(ws.map(w => w.g))]), a: n(BOOKS.blank, ws), b: n(BOOKS.read, rs) };
+    return { no, name: unitSpan(no), w: (gs => [gs.filter(g => han.has(g.kanji)).length, gs.length])([...new Set(ws.map(w => w.g))]), a: n(BOOKS.blank, ws), b: n(BOOKS.read, rs) };
   });
   const arc = (r, [n, all], cls) => `<circle class="track" cx="22" cy="22" r="${r}"/>${n ? `<circle class="${cls}" cx="22" cy="22" r="${r}" pathLength="100" stroke-dasharray="${n >= all ? 100 : Math.max(2, Math.min(97, n / all * 100)).toFixed(1)} 100"/>` : ''}`;
+  /* 가운데 물 — 아래에서부터 찬다. 그림이 왼쪽으로 90도 돌아가 있어 여기서는 x 가 작은 쪽이 아래다. 수면은 살짝 물결친다 */
+  const water = ([n, all], R = 11.4) => {
+    if (!n) return ''; if (n >= all) return `<circle class="water" cx="22" cy="22" r="${R}"/>`;
+    const p = Math.max(.08, Math.min(.94, n / all)), x = 22 - R + 2 * R * p, h = Math.sqrt(R * R - (x - 22) ** 2), a = Math.min(2.4, h / 3), f = v => v.toFixed(2);
+    return `<path class="water" d="M${f(x)} ${f(22 - h)}A${R} ${R} 0 ${p > .5 ? 1 : 0} 0 ${f(x)} ${f(22 + h)}C${f(x + a)} ${f(22 + h / 3)} ${f(x - a)} ${f(22 - h / 3)} ${f(x)} ${f(22 - h)}Z"/>`;
+  };
   function rings(act, cells, names, sel, title) {
     const has = cells.filter(c => c.a), full = c => c.a[0] >= c.a[1] && c.b[0] >= c.b[1], on = has.find(c => c.no === sel) || has.find(c => !full(c)) || has[0];
-    const tot = k => has.reduce(([n, m], c) => [n + c[k][0], m + c[k][1]], [0, 0]), num = ([n, m]) => `<b>${n.toLocaleString()}</b> / ${m.toLocaleString()}`;
+    const tot = k => has.reduce(([n, m], c) => [n + c[k][0], m + c[k][1]], [0, 0]), study = has[0].w ? tot('w') : null, num = ([n, m]) => `<b>${n.toLocaleString()}</b> / ${m.toLocaleString()}`;
     const sum = (k, i) => `<span class="ringkey k${k}">${names[i]} ${num(tot(k))}${pct(...tot(k))}</span>`;
-    return `<p class="ringsum">${sum('a', 0)}${sum('b', 1)}</p>
-      <div class="ringgrid">${cells.map(c => `<button data-act="stat" data-v="${act}" data-id="${c.no}" ${c.a ? `aria-pressed="${c === on}" class="${full(c) ? 'full' : ''}" aria-label="${title(c.no)}, ${names[0]} ${c.a[0]} / ${c.a[1]}, ${names[1]} ${c.b[0]} / ${c.b[1]}"` : `disabled aria-label="${title(c.no)}, 자료 없음"`}><svg viewBox="0 0 44 44" aria-hidden="true">${arc(19.5, c.a || [0, 1], 'ra')}${arc(14.5, c.b || [0, 1], 'rb')}</svg><span>${c.no}</span></button>`).join('')}</div>
-      <p class="day"><b>${title(on.no)} <span lang="ja">${on.name}</span></b>${on.more ? `<span>${on.more}</span>` : ''}<span>${names[0]} ${on.a[0]} / ${on.a[1]}</span><span>${names[1]} ${on.b[0]} / ${on.b[1]}</span></p>`;
+    return `<p class="ringsum">${study ? `<span class="ringkey kw">학습 ${num(study)}${pct(...study)}</span>` : ''}${sum('a', 0)}${sum('b', 1)}</p>
+      <div class="ringgrid">${cells.map(c => `<button data-act="stat" data-v="${act}" data-id="${c.no}" ${c.a ? `aria-pressed="${c === on}" class="${full(c) ? 'full' : ''}" aria-label="${title(c.no)}, ${c.w ? `학습 ${c.w[0]} / ${c.w[1]}, ` : ''}${names[0]} ${c.a[0]} / ${c.a[1]}, ${names[1]} ${c.b[0]} / ${c.b[1]}"` : `disabled aria-label="${title(c.no)}, 자료 없음"`}><svg viewBox="0 0 44 44" aria-hidden="true">${arc(19.5, c.a || [0, 1], 'ra')}${arc(14.5, c.b || [0, 1], 'rb')}${c.w ? water(c.w) : ''}</svg><span>${c.no}</span></button>`).join('')}</div>
+      <p class="day"><b>${title(on.no)} <span lang="ja">${on.name}</span></b>${on.w ? `<span>학습 ${on.w[0]} / ${on.w[1]}자</span>` : ''}<span>${names[0]} ${on.a[0]} / ${on.a[1]}</span><span>${names[1]} ${on.b[0]} / ${on.b[1]}</span></p>`;
   }
 
   function draw() {
