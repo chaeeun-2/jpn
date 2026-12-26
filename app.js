@@ -119,8 +119,8 @@ const quizWords = () => kind() === 'read' ? words().filter(w => w.w.includes('['
 
 /* 하루 분량 — 오늘 새로 맞힌 단어 + 자료 순서대로 아직 못 외운 단어를 채워 goal 개. 0 은 제한 없음 */
 const GOALS = [10, 20, 30, 50, 0];
-/* 하루 분량은 상용한자만 바꿀 수 있다. 일무따는 20문제 고정(ilm.js), 생활표현 · 시험필수는 분량이 없다 */
-const GOAL = lv => lv !== 'joyo' ? 0 : GOALS.includes(read('goal.joyo', 20)) ? read('goal.joyo', 20) : 20;
+/* 하루 분량은 상용한자만 바꿀 수 있다. 일무따는 외움 20개 고정(ilm.js), 생활표현 · 시험필수는 분량이 없다 */
+const GOAL = lv => lv !== 'joyo' ? 0 : GOALS.includes(read('goal.joyo', 30)) ? read('goal.joyo', 30) : 30;
 const dayKey = () => `day.${level}.${kind()}`;
 function dayLog() {
   const r = read(dayKey(), null);
@@ -402,7 +402,7 @@ document.addEventListener('input', e => { if (e.target.id === 'q') { if (level =
 /* 앱을 켜 둔 채 날이 바뀌면 새 하루 분량과 복습을 편다 */
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && view === 'stat') return render();
-  if (!document.hidden && level !== 'ilm' && dealt !== today() && view === 'card') { deal(); render(); }
+  if (!document.hidden && dealt !== today() && (view === 'card' || level === 'ilm')) { deal(); dealt = today(); render(); }
 });
 
 const ILM = makeILM(), STAT = makeSTAT();
@@ -411,6 +411,12 @@ if (!read('log', null)) {
   const l = {};
   for (const lv of LEVELS) for (const [k, s] of [['blank', ''], ['read', 'R']]) { const r = read(`day.${lv}.${k}`, null); if (r?.ids?.length) (l[r.d] ??= {})[lv + s] = r.ids.length; }
   write('log', l);
+}
+/* 12-26 하루 분량을 30개로 한 번 맞춘다. 외움 · 복습 기록과 오늘 외운 목록(ids)은 그대로 두고, 30개를 넘겨 미리 푼 만큼만 extra 로 적는다 */
+if (!read('goal30', false)) {
+  write('goal.joyo', 30);
+  for (const k of ['blank', 'read']) { const r = read('day.joyo.' + k, null); if (r?.ids && r.d === today()) write('day.joyo.' + k, { ...r, extra: Math.max(0, r.ids.length - 30) }); }
+  write('goal30', true);
 }
 deal(); render(); paintTheme();
 /* 홈 화면 앱은 다시 열어도 새로고침되지 않는다 — 열 때마다 새 버전을 확인하고, 있으면 한 번 새로 읽는다 */

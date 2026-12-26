@@ -50,13 +50,20 @@ function makeILM() {
   let queue = [], q = null, picked = null, total = 0, right = 0, first = 0, wrong = [];
   const miss = new Set(read('ilm.miss', []));
   const RANGE = { miss: ['틀린 문제', () => ALL.filter(it => miss.has(it.id))], marks: ['책갈피한 것', () => ALL.filter(it => marks.has(it.id))], all: ['60과 전체', () => ALL] };
-  const DAILY = 20, solved = () => read('log', {})[today()]?.ilm || 0;     // 하루 20문제
-  let base = 0;                                          // 이 판을 시작할 때 오늘 이미 푼 문제
+  const ROUND = 20, solved = () => read('log', {})[today()]?.ilm || 0;     // 한 판 20문제. 퀴즈에는 하루 분량이 없다
+  /* 하루 분량 — 단어 · 문형 · 회화를 가리지 않고 「외움」 20개. 오늘 누른 것만 day.ilm 에 적고, 취소하면 뺀다 */
+  const DAILY = 20, todayIds = () => { const r = read('day.ilm', null); return r?.d === today() ? r.ids.filter(id => done.has(id)) : []; };
+  const todayTag = () => { const n = todayIds().length; return `<span class="meta today">오늘 외움 <b>${n}</b> / ${DAILY}</span>`; };
+  function know(id) {
+    const ids = todayIds().filter(x => x !== id); flip(done, 'ilm.known', id); if (done.has(id)) ids.push(id);
+    write('day.ilm', { d: today(), ids });
+    const l = read('log', {}); (l[today()] ??= {}).ilmk = ids.length; write('log', l);
+    if (done.has(id) && ids.length === DAILY) toast(`오늘 분량 ${DAILY}개를 모두 외웠습니다`);
+  }
   const okd = new Set(read('ilm.ok', []));               // 한 번에 맞힌 것 — 진도에 세고, 다음 문제에서 뒤로 미룬다
   const inRange = () => RANGE[range] ? RANGE[range][1]() : LS[range - 1].items;
   function deal(list) {
-    base = !list && solved() < DAILY ? solved() : 0;
-    queue = list || Q.round(inRange(), qt, DAILY - base, okd).map(([it, t]) => ({ it, t })); total = queue.length; right = first = 0; wrong = []; ask();
+    queue = list || Q.round(inRange(), qt, ROUND, okd).map(([it, t]) => ({ it, t })); total = queue.length; right = first = 0; wrong = []; ask();
   }
   function ask() { const n = queue[0]; picked = null; q = n ? Object.assign(Q.make(n.it, n.t), { again: n.again }) : null; }
   const hear = () => { if (quiz && q?.type === 'hear' && !picked) start(q.it, true); };   // 누른 직후에만 부른다 — 저절로 소리가 나지 않게
@@ -207,15 +214,15 @@ function makeILM() {
   const snd = it => `<button class="icon" data-act="ilm" data-v="one" data-id="${it.id}" aria-label="이 문장 듣기">${ICON.sound}</button>`;
 
   function quizCard() {
-    const bar = `<div class="bar">${title()}<span class="gap"></span><span class="meta today">오늘 <b>${solved()}</b>${solved() > DAILY || !base && solved() - right >= DAILY ? '개' : ` / ${DAILY}`}</span></div>
+    const bar = `<div class="bar">${title()}<span class="gap"></span><span class="meta today">오늘 <b>${solved()}</b>문제</span></div>
       <div class="bar">${picker(range)}</div>
       <div class="bar"><div class="seg" role="group" aria-label="문제 종류">${Object.entries(QT).map(([k, n]) => `<button data-act="ilm" data-v="qt" data-id="${k}" aria-pressed="${qt === k}">${n}</button>`).join('')}</div></div>
-      ${total ? `<div class="gauge"><i style="width:${(base + right) / (base + total) * 100}%"></i></div>` : ''}`;
+      ${total ? `<div class="gauge"><i style="width:${right / total * 100}%"></i></div>` : ''}`;
     const end = (h, p, b) => bar + `<div class="empty"><h2>${h}</h2><p>${p}</p>${b}</div>`;
     if (!total) return range === 'miss' && !miss.size ? end('틀린 문제가 없습니다', '퀴즈에서 틀린 문제가 여기에 모입니다.', '')
       : range === 'marks' && !marks.size ? end('책갈피한 것이 없습니다', '카드 오른쪽 위 책갈피를 누르면 여기에 모입니다.', '')
       : end('낼 수 있는 문제가 없습니다', '이 범위에는 이 종류의 문제가 없습니다.', '<button class="pill" data-act="ilm" data-v="qt" data-id="mix">섞어서 풀기</button>');
-    if (!q) return end(solved() >= DAILY && solved() - right < DAILY ? '오늘 분량을 마쳤습니다' : `${total}문제를 마쳤습니다`, `한 번에 맞힌 문제는 ${first}개, 틀린 문제는 ${wrong.length}개입니다.`,
+    if (!q) return end(`${total}문제를 마쳤습니다`, `한 번에 맞힌 문제는 ${first}개, 틀린 문제는 ${wrong.length}개입니다.`,
       `${wrong.length ? '<button class="go more" data-act="ilm" data-v="redo">틀린 문제만 다시</button><button class="pill" data-act="ilm" data-v="again">새 문제로 한 판 더</button>' : '<button class="go more" data-act="ilm" data-v="again">새 문제로 한 판 더</button>'}
        ${LS[range] && !RANGE[range] ? `<button class="pill" data-act="ilm" data-v="lesson" data-id="${range + 1}">${range + 1}과 풀기</button>` : ''}`);
     const it = q.it, key = Q.answer(q), ok = picked === key, w = q.w;
@@ -238,7 +245,8 @@ function makeILM() {
     if (!book) return wait();
     if (quiz) return quizCard();
     const it = cur();
-    const bar = `<div class="bar">${title()}<span class="gap"></span>${btn('only', only, '책갈피만')}</div>
+    const bar = `<div class="bar">${title()}<span class="gap"></span>${todayTag()}${btn('only', only, '책갈피만')}</div>
+      <div class="gauge"><i style="width:${Math.min(100, todayIds().length / DAILY * 100)}%"></i></div>
       <div class="bar">${picker(it ? it.l.no : 1)}</div>
       <div class="bar">${voiceBtn()}${btn('speed', speed !== 1, speed + '배', 'aria-label="빠르기 바꾸기"')}${btn('hide', hide, '뜻 가리기')}<span class="gap"></span><button class="pill" id="ilmsave" data-act="ilm" data-v="save"></button></div>`;
     if (!it) return bar + '<div class="empty"><h2>책갈피한 문장이 없습니다</h2><p>카드 오른쪽 위 책갈피를 누르면 여기에 모입니다.</p><button class="pill" data-act="ilm" data-v="only">전체로 듣기</button></div>';
@@ -271,7 +279,7 @@ function makeILM() {
   function listing() {
     if (!book) return wait();
     return `<input class="search" id="q" type="search" placeholder="60과 전체에서 검색" aria-label="검색" autocomplete="off">
-      <div class="bar tight">${title()}<span class="gap"></span>${voiceBtn()}</div>
+      <div class="bar tight">${title()}<span class="gap"></span><span id="ilmtoday"></span>${voiceBtn()}</div>
       <div class="bar tight">${picker(openNo)}</div>
       <div class="chips" id="chips"></div><div id="rows"></div>`;
   }
@@ -280,6 +288,7 @@ function makeILM() {
     const q = hira(query.replace(/[。、？！]/g, '')), of = it => kind === 'all' || it.k === kind;
     /* 검색 · 책갈피 · 외운 문장은 60과 전체에서, 그 밖에는 고른 과만 */
     const wide = q || filter === 'marks' || filter === 'known', base = (wide ? ALL : LS[openNo - 1].items).filter(of);
+    $('#ilmtoday').innerHTML = todayTag();
     $('#chips').innerHTML = Object.entries(FILTER).map(([k, [n, f]]) => `<button class="pill" data-act="ilm" data-v="filter" data-id="${k}" aria-pressed="${filter === k}">${n} ${(k === 'marks' || k === 'known' ? ALL : LS[openNo - 1].items).filter(of).filter(f).length}</button>`).join('');
     const hit = base.filter(it => FILTER[filter][1](it) && it.hay.includes(q)), show = hit.slice(0, 300), groups = [];
     for (const it of show) {
@@ -334,7 +343,7 @@ function makeILM() {
       start(it); moved();
     },
     mark(id) { flip(marks, 'ilm.marks', id); view === 'list' ? fill() : draw(); },
-    know(id) { flip(done, 'ilm.known', id); view === 'list' ? fill() : draw(); },
+    know(id) { know(id); view === 'list' ? fill() : draw(); },
     filter(k) { filter = k; fill(); }
   };
   return {

@@ -107,7 +107,7 @@ function makeQuiz(ALL) {
   const answer = q => q.type === 'blank' ? q.w.id : q.it.id;
   /* 이 항목으로 낼 수 있는 종류 */
   const types = it => WORDS.includes(it) ? ['mean', 'word', ...(it.b ? ['hear'] : [])] : [...(blanks(it).length ? ['blank'] : []), ...(it.b && core(it) ? ['hear'] : [])];
-  /* 한 판 20문제(하루 분량이 남았으면 남은 만큼). 섞어서 낼 때는 단어 절반, 빈칸, 문장 듣기를 고루 — 덜 나온 것부터 */
+  /* 한 판 20문제. 섞어서 낼 때는 단어 절반, 빈칸, 문장 듣기를 고루 — 덜 나온 것부터 */
   const seen = new Map();
   function round(items, type, size = 20, ok = new Set()) {
     const least = a => mix([...a]).sort((x, y) => (seen.get(x) || 0) + ok.has(x) - (seen.get(y) || 0) - ok.has(y));
