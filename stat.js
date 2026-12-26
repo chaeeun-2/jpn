@@ -2,7 +2,7 @@
 /* 진도 화면 — 오늘 · 달력(데일리 트래커) · 전체 진도. 숫자는 이 기기에 남은 기록에서만 읽는다.
    하루 기록 log = { 날: { han: 학습한 한자, 단계(joyo · joyoR · life · exam …): 새로 외운 단어, ilmk: 일무따에서 「외움」 한 것, ilm: 푼 퀴즈, rev: 복습, joyoAll: 그날 분량(학습 · 빈칸 · 읽기)을 마침, heard: 들은 문장 } } */
 function makeSTAT() {
-  const DAILY = 20, sum = (d, ...ks) => ks.reduce((n, k) => n + (d[k] || 0), 0);
+  const DAILY = 3, sum = (d, ...ks) => ks.reduce((n, k) => n + (d[k] || 0), 0);
   const UNIT_ALL = Math.max(30, ...Object.keys(UNITS));     // 책은 모두 30 unit. 아직 자료가 없는 unit 은 흐린 칸으로 둔다
   let back = 0, sel = today(), selU = 0, selL = 0;         // selU · selL = 고른 칸. 0 이면 아직 다 못 외운 첫 칸
   const dateOf = d => new Date(d * 864e5), name = d => { const t = dateOf(d); return `${t.getUTCMonth() + 1}월 ${t.getUTCDate()}일 ${'일월화수목금토'[t.getUTCDay()]}요일`; };
@@ -11,7 +11,7 @@ function makeSTAT() {
   const gauge = (n, all, cls = '') => `<div class="gauge ${cls}"><i style="width:${all ? Math.min(100, n / all * 100) : 0}%"></i></div>`;
   const row = (t, n, all, more = '') => `<div class="prog"><p><span>${t}</span><span><b>${n.toLocaleString()}</b>${all ? ` / ${all.toLocaleString()}` : '개'}${more}</span></p>${all ? gauge(n, all) : ''}</div>`;
   /* 「오늘」의 목표 막대 — 절반 미만은 노랑, 목표까지는 초록, 목표를 넘기면 무지개. 숫자는 세트와 상관없이 오늘 실제로 한 것만 센다 */
-  const GOAL = { han: 10, word: 100 };
+  const GOAL = { han: 10, word: 50 };
   const goal = (t, n, all) => `<div class="prog"><p><span>${t}</span><span><b>${n}</b> / ${all}</span></p>${gauge(n, all, n > all ? 'over' : n < all / 2 ? 'low' : '')}</div>`;
   const didToday = k => { const r = read('day.joyo.' + k, null); return r?.d === today() ? r.ids.filter(id => BOOKS[k].known.has(id)).length : 0; };
   const pct = (n, all) => all ? `<em>${n && n / all < .01 ? '1% 미만' : Math.floor(n / all * 100) + '%'}</em>` : '';

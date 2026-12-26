@@ -85,9 +85,9 @@ const shuffle = a => {
 };
 
 /* 섞는 범위 — 한 번 다 훑은 unit 끼리만 함께 섞는다. 아직 훑는 중인 unit 은 그 안에서만 섞고 번호 순서대로 뒤에 둔다.
-   훑음 = unit 의 모든 단어를 한 번은 풀었거나(맞고 틀림 상관없이) 외움으로 둔 것 */
+   훑음 = unit 의 한자를 모두 학습했거나, 모든 단어를 한 번은 풀었거나(맞고 틀림 상관없이) 외움으로 둔 것 */
 const seen = new Set(read('seen', []));
-const swept = u => UNITS[u].every(w => seen.has(w.id) || BOOKS.blank.known.has(w.id) || BOOKS.read.known.has(w.id));
+const swept = u => UNITS[u].every(w => han.has(w.g.kanji)) || UNITS[u].every(w => seen.has(w.id) || BOOKS.blank.known.has(w.id) || BOOKS.read.known.has(w.id));
 let sweptNow = new Set();                              // 섞을 때 정하고, 다음에 섞을 때까지 그대로 쓴다
 const block = w => !w.g.unit || sweptNow.has(w.g.unit) ? 0 : w.g.unit;
 function mixUp(list) {
@@ -105,9 +105,9 @@ const unitPick = () => level !== 'joyo' ? '' : `<div class="bar units">${view ==
 const unitSheet = document.createElement('dialog'); unitSheet.className = 'sheet'; unitSheet.setAttribute('aria-label', 'unit 고르기'); document.body.append(unitSheet);
 unitSheet.addEventListener('click', e => { if (e.target === unitSheet) unitSheet.close(); });
 function openUnits() {
-  const row = (u, ws, icon) => { const gs = [...new Set(ws.map(w => w.g))], rs = ws.filter(w => w.w.includes('[')), n = (b, a) => a.filter(w => b.known.has(w.id)).length;
+  const row = (u, ws, icon, rs = ws.filter(w => w.w.includes('['))) => { const gs = [...new Set(ws.map(w => w.g))], n = (b, a) => a.filter(w => b.known.has(w.id)).length;
     return `<button data-act="unit" data-v="${u}" ${u === unit() ? 'aria-current="true"' : ''}>${icon}<span><strong>${unitName(u)}${u ? ` <span lang="ja">${unitSpan(u)}</span>` : ''}</strong><small>학습 ${gs.filter(g => han.has(g.kanji)).length} / ${gs.length}자, 빈칸 ${n(BOOKS.blank, ws)} / ${ws.length}, 읽기 ${n(BOOKS.read, rs)} / ${rs.length}</small></span></button>`; };
-  unitSheet.innerHTML = `<div class="grab"><h2>unit 고르기</h2><button class="pill" data-act="unitshut">닫기</button></div><div class="rows">${row(0, view === 'card' && step !== 'review' ? setGroups().flatMap(g => g.words) : WORDS.joyo, '')}${Object.keys(UNITS).map(u => row(+u, UNITS[u], `<i>${u}</i>`)).join('')}</div>`;
+  unitSheet.innerHTML = `<div class="grab"><h2>unit 고르기</h2><button class="pill" data-act="unitshut">닫기</button></div><div class="rows">${view === 'card' && step !== 'review' ? row(0, planWords('blank'), '', planWords('read')) : row(0, WORDS.joyo, '')}${Object.keys(UNITS).map(u => row(+u, UNITS[u], `<i>${u}</i>`)).join('')}</div>`;
   unitSheet.showModal();
 }
 
@@ -150,7 +150,7 @@ function saySentence(w, full) {
 function knowText(on) { return on ? '외움 ✓' : '외움'; }
 const quizWords = () => kind() === 'read' ? words().filter(w => w.w.includes('[')) : words();   // 가나뿐인 단어는 읽기를 묻지 않는다
 
-/* 상용한자의 하루 분량은 그날 학습하는 한자(daySet)의 단어 전부다. unit 을 고르면 분량 없이 그 unit 을 푼다. 다른 단계에는 분량이 없다 */
+/* 상용한자의 하루 분량은 그날 학습하는 한자(daySet)의 단어에서 빈칸 · 읽기 각 QUIZ_DAY 개다. unit 을 고르면 분량 없이 그 unit 을 푼다. 다른 단계에는 분량이 없다 */
 const reviewing = () => level === 'joyo' && step === 'review';   // 상용한자는 복습을 퀴즈에 섞지 않고 따로 푼다
 const bySet = () => level === 'joyo' && !unit() && !onlyMarks && step !== 'review';
 const inUnit = w => !unit() || w.g.unit === unit();
@@ -182,7 +182,7 @@ function dayLog() {
 }
 function pool() {
   const all = quizWords().filter(w => !onlyMarks || marks.has(w.id));
-  const fresh = bySet() ? (lateOn ? lateWords() : setWords(kind())).filter(w => !cur().known.has(w.id)) : all.filter(w => !cur().known.has(w.id));
+  const fresh = bySet() ? (lateOn ? latePick() : planWords(kind())).filter(w => !cur().known.has(w.id)) : all.filter(w => !cur().known.has(w.id));
   if (reviewing()) { const on = new Set(todayDue().filter(x => x.k === kind()).map(x => x.w)); return all.filter(w => on.has(w)); }
   return level === 'joyo' ? fresh : [...fresh, ...all.filter(w => due(w.id))];
 }
@@ -300,12 +300,12 @@ const readings = g => [
 const talk = s => s.replace(/」「/g, '」<br>「');
 
 /* ── 상용한자 학습 ── 한자 한 자를 크게 보고 뜻 · 음 · 훈을 외운다.
-   한 세트 = 번호 순서대로 10자. 그 한자의 단어 전부가 그날의 빈칸 · 읽기 퀴즈다.
-   joyo.set = { ks: 세트의 한자, add: 그날 더 학습한 한자, done: 세트를 다 학습한 날(아직이면 0) }
-   · 다 학습한 다음 날에는 퀴즈가 남았어도 새 세트로 넘어간다. 남은 단어는 「지난 학습에서 못 푼」 것으로 모인다
+   한 세트 = 번호 순서대로 10자. 그 한자의 단어에서 고르게 뽑은 것(planWords)이 그날의 빈칸 · 읽기 퀴즈다.
+   joyo.set = { ks: 세트의 한자, add: 그날 더 학습한 한자, done: 세트를 다 학습한 날(아직이면 0), upto: 「더 풀기」로 늘린 퀴즈 개수 { blank, read } }
+   · 다 학습한 다음 날에는 퀴즈가 남았어도 새 세트로 넘어간다. 남은 단어는 「지난 한자의 남은 단어」로 모인다
    · 다 학습하지 못했으면 세트가 통째로 다음 날로 밀린다
    han = 학습한 한자, day.han = { d: 날, ids: 오늘 학습한 한자 } */
-const STUDY_DAY = 10, STUDY_MORE = 5;
+const STUDY_DAY = 10, STUDY_MORE = 5, QUIZ_DAY = 50, QUIZ_MORE = 20;
 let step = ['quiz', 'review'].includes(read('step', '')) ? read('step', '') : 'study', han = new Set(read('han', [])), hanNow = '', hanAgain = false;
 /* 한자 복습 — hanrev = { 한자: { s: 통과한 횟수, d: 다시 볼 날 } }. 단어와 같이 3 · 7 · 30일 뒤에 묻고, 하루 100개에는 넣지 않는다 */
 const hanRev = read('hanrev', {});
@@ -327,11 +327,32 @@ function daySet() {
 }
 const setGroups = () => { const s = daySet(), on = new Set([...s.ks, ...s.add]); return JPN.joyo.groups.filter(g => on.has(g.kanji)); };
 const asks = (k, w) => k !== 'read' || w.w.includes('[');
-const setWords = k => setGroups().flatMap(g => g.words).filter(w => asks(k, w));
+const quizGroups = () => { const s = daySet(); return setGroups().filter(g => s.ks.includes(g.kanji) || han.has(g.kanji)); };   // 더 학습하려고 불러 둔 한자는 외운 것만 퀴즈에 넣는다
+const setWords = k => quizGroups().flatMap(g => g.words).filter(w => asks(k, w));
 const lateWords = () => { const on = new Set(setGroups()); return WORDS.joyo.filter(w => han.has(w.g.kanji) && !on.has(w.g) && asks(kind(), w)); };
-/* 오늘 학습과 두 퀴즈를 모두 마쳤으면 하루 기록에 적는다 (달력의 ✓) */
+/* 한자마다 고르게 n 개를 뽑는다. 이미 외운 단어를 먼저 세고, 지금까지 적게 뽑힌 한자부터 하나씩 더한다.
+   한자 안의 순서: 별표 단어 → 음 · 훈 · 예외가 번갈아. 다른 한자에도 있는 같은 단어는 한 번만 앞에 두고 나머지는 맨 뒤로 보낸다 */
+function spread(groups, k, n) {
+  const b = BOOKS[k], first = {}, on = [];
+  for (const w of groups.flatMap(g => g.words)) if (!first[w.w] || w.star && !first[w.w].star) first[w.w] = w;
+  const rows = groups.map(g => {
+    const rest = g.words.filter(w => asks(k, w)), line = [], types = {}, cost = w => (first[w.w] === w ? 0 : 1e4) + (w.star ? 0 : 1e2) + (types[w.type] || 0);
+    while (rest.length) { const w = rest.reduce((x, y) => cost(y) < cost(x) ? y : x); rest.splice(rest.indexOf(w), 1); types[w.type] = (types[w.type] || 0) + 1; line.push(w); }
+    const got = line.filter(w => b.known.has(w.id)); on.push(...got);
+    return { n: got.length, left: line.filter(w => !b.known.has(w.id)) };
+  });
+  while (on.length < n) {
+    const r = rows.filter(x => x.left.length).reduce((x, y) => x && x.n <= y.n ? x : y, null); if (!r) break;
+    on.push(r.left.shift()); r.n++;
+  }
+  return on;
+}
+const planWords = k => spread(quizGroups(), k, Math.max(QUIZ_DAY, daySet().upto?.[k] || 0));
+const latePick = () => { const gs = [...new Set(lateWords().map(w => w.g))], k = kind(), un = w => !BOOKS[k].known.has(w.id); return spread(gs, k, lateWords().filter(w => !un(w)).length + QUIZ_MORE).filter(un); };
+const quizDone = k => { const ws = setWords(k); return ws.filter(w => BOOKS[k].known.has(w.id)).length >= Math.min(QUIZ_DAY, ws.length); };
+/* 오늘 학습과 두 퀴즈의 하루 분량을 모두 마쳤으면 하루 기록에 적는다 (달력의 ✓) */
 function markDay() {
-  if (!daySet().done || !setWords('blank').every(w => BOOKS.blank.known.has(w.id)) || !setWords('read').every(w => BOOKS.read.known.has(w.id))) return;
+  if (!daySet().done || !quizDone('blank') || !quizDone('read')) return;
   const l = read('log', {}); (l[today()] ??= {}).joyoAll = 1; write('log', l);
 }
 /* 학습 화면의 카드 — 오늘 세트, unit 을 골랐으면 그 unit 전체 */
@@ -392,7 +413,7 @@ function cardView() {
   if (reviewing() && hanMode) return hanReview();
   if (!WORDS[level].length) return `<div class="empty"><h2>${JPN[level].name} 단어가 아직 없습니다</h2><p>캡처나 PDF를 라임에게 주면<br>이 단계에 퀴즈가 생깁니다.</p></div>`;
   const all = quizWords(), w = deck[0], kn = all.filter(x => cur().known.has(x.id)).length;
-  const rv = reviewing(), left = rv ? deck.filter(x => !cur().known.has(x.id) || due(x.id)).length : level === 'joyo' ? 0 : all.filter(x => due(x.id)).length, set = bySet() ? setWords(kind()) : null, got = set ? set.filter(x => cur().known.has(x.id)).length : 0;
+  const rv = reviewing(), left = rv ? deck.filter(x => !cur().known.has(x.id) || due(x.id)).length : level === 'joyo' ? 0 : all.filter(x => due(x.id)).length, set = bySet() ? planWords(kind()) : null, got = set ? set.filter(x => cur().known.has(x.id)).length : 0;
   const seg = (v, n) => `<button data-act="mode" data-v="${v}" aria-pressed="${mode === v}">${n}</button>`;
   const bar = `<div class="stat"><span>${rv ? `남은 복습 <b>${left}</b>개` : `오늘 ${set ? `<b>${got}</b> / ${set.length}` : `<b>${dayLog().ids.length}</b>개`}`}</span>
       ${left && !rv ? `<span>복습 <b>${left}</b></span>` : ''}<span class="r">외움 <b>${kn}</b> / ${all.length}</span></div>
@@ -409,9 +430,9 @@ function cardView() {
     }
     if (onlyMarks && !all.some(x => marks.has(x.id))) return end('책갈피한 단어가 없습니다', '카드 오른쪽 위 책갈피를 누르면 여기에 모입니다.', '<button class="pill" data-act="onlymarks">전체 단어로 풀기</button>');
     if (set && kn < all.length) {
-      const rest = daySet().ks.filter(k => !han.has(k)).length, late = lateWords().filter(x => !cur().known.has(x.id)).length;
+      const rest = daySet().ks.filter(k => !han.has(k)).length, late = lateWords().filter(x => !cur().known.has(x.id)).length, more = setWords(kind()).length - set.length;
       return end('오늘 퀴즈를 마쳤습니다', rest ? `학습할 한자가 ${rest}자 남았습니다. 오늘 마치지 않으면 이 분량이 내일로 넘어갑니다.` : '내일은 새 한자 10자와 그 퀴즈가 나옵니다.',
-        `${rest ? '<button class="go more" data-act="step" data-v="study">학습하기</button>' : ''}${late ? `<button class="pill" data-act="late">지난 학습에서 못 푼 ${late}개 풀기</button>` : ''}`);
+        `${rest ? '<button class="go more" data-act="step" data-v="study">학습하기</button>' : ''}${more ? `<button class="${rest ? 'pill' : 'go more'}" data-act="quizmore">${Math.min(QUIZ_MORE, more)}개 더 풀기</button>` : ''}${late ? `<button class="pill" data-act="late">지난 한자의 남은 단어 ${late}개 중 ${Math.min(QUIZ_MORE, late)}개 풀기</button>` : ''}`);
     }
     return end(`${onlyMarks ? '책갈피한 단어를' : unit() ? unitName(unit()) + ' 단어를' : '이 단계의 단어를'} 모두 외웠습니다`, '복습할 날이 되면 퀴즈에 다시 나옵니다.', '<button class="pill" data-act="seeknown">외운 단어 보기</button>');
   }
@@ -507,6 +528,7 @@ const ACT = {
     const s = daySet(), on = [...s.ks, ...s.add];
     s.add.push(...JPN.joyo.groups.map(g => g.kanji).filter(k => !han.has(k) && !on.includes(k)).slice(0, STUDY_MORE)); write('joyo.set', s); hanNow = ''; render();
   },
+  quizmore() { const s = daySet(), k = kind(); s.upto = { ...s.upto, [k]: planWords(k).length + QUIZ_MORE }; write('joyo.set', s); lateOn = false; deal(); render(); scrollTo(0, 0); },   // 오늘 한자의 다른 단어를 더 푼다
   late() { lateOn = true; deal(); render(); scrollTo(0, 0); },
   hanopen() { hanOpen = true; render(); },
   hancheck(v) {                                       // 알고 있으면 다음 차례로, 몰랐으면 처음부터 — 오늘 뒤에서 다시 나온다

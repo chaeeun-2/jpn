@@ -51,8 +51,8 @@ function makeILM() {
   const miss = new Set(read('ilm.miss', []));
   const RANGE = { miss: ['틀린 문제', () => ALL.filter(it => miss.has(it.id))], marks: ['책갈피한 것', () => ALL.filter(it => marks.has(it.id))], all: ['60과 전체', () => ALL] };
   const ROUND = 20, solved = () => read('log', {})[today()]?.ilm || 0;     // 한 판 20문제. 퀴즈에는 하루 분량이 없다
-  /* 하루 분량 — 단어 · 문형 · 회화를 가리지 않고 「외움」 20개. 오늘 누른 것만 day.ilm 에 적고, 취소하면 뺀다 */
-  const DAILY = 20, todayIds = () => { const r = read('day.ilm', null); return r?.d === today() ? r.ids.filter(id => done.has(id)) : []; };
+  /* 하루 분량 — 단어 · 문형 · 회화를 가리지 않고 「외움」 3개. 오늘 누른 것만 day.ilm 에 적고, 취소하면 뺀다 */
+  const DAILY = 3, todayIds = () => { const r = read('day.ilm', null); return r?.d === today() ? r.ids.filter(id => done.has(id)) : []; };
   const todayTag = () => { const n = todayIds().length; return `<span class="meta today">오늘 외움 <b>${n}</b> / ${DAILY}</span>`; };
   function know(id) {
     const ids = todayIds().filter(x => x !== id); flip(done, 'ilm.known', id); if (done.has(id)) ids.push(id);
