@@ -105,7 +105,7 @@ function ask() {
   const mine = new Set(senses(w.ko));
   const others = shuffle(Object.values(BY)).sort((a, b) => near(a) - near(b)).filter(o => {
     const p = plain(o.w);
-    if (seen.has(p) || senses(o.ko).some(s => mine.has(s)) || (w.w.includes('[') && stem(o.w) === stem(w.w))) return false;
+    if (seen.has(p) || w.not?.includes(p) || o.not?.includes(plain(w.w)) || senses(o.ko).some(s => mine.has(s)) || (w.w.includes('[') && stem(o.w) === stem(w.w))) return false;
     seen.add(p); return true;
   });
   opts = shuffle([w, ...others.slice(0, 3)]);

@@ -1,5 +1,5 @@
 /* 자동 생성 — scripts/build.py. 직접 고치지 말 것. */
-const V = 'jpn-33bdf9c3b107';
+const V = 'jpn-03b6b3a7b997';
 const SHELL = ["./", "./index.html", "./style.css", "./app.js", "./words.js", "./manifest.webmanifest", "./icons/icon-180.png"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V)
