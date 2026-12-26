@@ -411,12 +411,13 @@ function hanReview() {
   return bar + `<section class="card study"><div class="hanja" lang="ja">${g.kanji}</div>${hanOpen ? `<h2>${g.hunum}</h2>${yomi(g)}` : '<button class="veil hanveil" data-act="hanopen">뜻과 읽기 보기</button>'}</section>
     ${hanOpen ? '<div class="deck two"><button class="know hango" data-act="hancheck" data-v="0">몰랐음</button><button class="know hango" data-act="hancheck" data-v="1">알고 있음</button></div>' : ''}`;
 }
+const arrow = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 function studyView() {
   const set = studySet(), n = set.filter(g => han.has(g.kanji)).length, all = JPN.joyo.groups, free = unit(), got = all.filter(g => han.has(g.kanji)).length;
   const now = set.find(x => x.kanji === hanNow) || set.find(x => !han.has(x.kanji)) || set.at(-1), bar = `${topBar(didHan(), STUDY_DAY, now?.unit, 'han')}${free && grade() ? `<div class="bar"><span class="gap"></span>${gradePick()}</div>` : ''}`;
   if (n === set.length && !hanAgain) return bar + `<div class="empty"><h2>${!set.length ? free ? '여기에 해당하는 한자가 없습니다' : '한자를 모두 학습했습니다' : free ? `${unitName(free)} 한자를 모두 학습했습니다` : '오늘 학습을 마쳤습니다'}</h2>
     <p lang="ja" class="hanlist">${set.map(g => g.kanji).join(' ')}</p><button class="go more" data-act="step" data-v="quiz">퀴즈 풀기</button>
-    ${n ? '<button class="pill" data-act="hanagain">한자 다시보기</button>' : ''}${!free && got < all.length ? `<button class="pill" data-act="hanmore">${Math.min(STUDY_MORE, all.length - got)}자 더 학습하기</button>` : ''}</div>`;
+    <div class="ends">${n ? `<button data-act="hanagain">${arrow('M19 12H5M11 6l-6 6 6 6')}한자 다시보기</button>` : ''}<span class="gap"></span>${!free && got < all.length ? `<button data-act="hanmore">${Math.min(STUDY_MORE, all.length - got)}자 더 학습하기${arrow('M5 12h14M13 6l6 6-6 6')}</button>` : ''}</div></div>`;
   const g = set.find(x => x.kanji === hanNow) || (hanAgain ? set[0] : set.find(x => !han.has(x.kanji))); hanNow = g.kanji;
   const move = (v, label, d) => `<button class="icon" data-act="hanmove" data-v="${v}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></button>`;
   return bar + `<section class="card study"><p class="meta">${set.indexOf(g) + 1} / ${set.length}</p><div class="hanja" lang="ja">${g.kanji}</div><h2>${g.hunum}</h2>
