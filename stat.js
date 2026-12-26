@@ -1,12 +1,12 @@
 'use strict';
 /* 진도 화면 — 오늘 · 달력(데일리 트래커) · 전체 진도. 숫자는 이 기기에 남은 기록에서만 읽는다.
-   하루 기록 log = { 날: { 단계(joyo · joyoR · life · exam …): 새로 외운 단어, ilmk: 일무따에서 「외움」 한 것, ilm: 푼 퀴즈, rev: 복습, heard: 들은 문장 } } */
+   하루 기록 log = { 날: { han: 학습한 한자, 단계(joyo · joyoR · life · exam …): 새로 외운 단어, ilmk: 일무따에서 「외움」 한 것, ilm: 푼 퀴즈, rev: 복습, heard: 들은 문장 } } */
 function makeSTAT() {
   const DAILY = 20, sum = (d, ...ks) => ks.reduce((n, k) => n + (d[k] || 0), 0);
   const UNIT_ALL = Math.max(30, ...Object.keys(UNITS));     // 책은 모두 30 unit. 아직 자료가 없는 unit 은 흐린 칸으로 둔다
   let back = 0, sel = today(), selU = 0, selL = 0;         // selU · selL = 고른 칸. 0 이면 아직 다 못 외운 첫 칸
   const dateOf = d => new Date(d * 864e5), name = d => { const t = dateOf(d); return `${t.getUTCMonth() + 1}월 ${t.getUTCDate()}일 ${'일월화수목금토'[t.getUTCDay()]}요일`; };
-  const solved = d => LEVELS.reduce((n, l) => n + sum(d, l, l + 'R'), sum(d, 'ilmk', 'ilm', 'rev'));
+  const solved = d => LEVELS.reduce((n, l) => n + sum(d, l, l + 'R'), sum(d, 'han', 'ilmk', 'ilm', 'rev'));
   const both = d => Math.min(d.joyo || 0, d.joyoR || 0) >= (GOAL('joyo') || 30) && (d.ilmk || 0) >= DAILY;     // 상용한자 빈칸 · 읽기와 일무따 외움을 모두 채운 날
   const gauge = (n, all) => `<div class="gauge"><i style="width:${all ? Math.min(100, n / all * 100) : 0}%"></i></div>`;
   const row = (t, n, all, more = '') => `<div class="prog"><p><span>${t}</span><span><b>${n.toLocaleString()}</b>${all ? ` / ${all.toLocaleString()}` : '개'}${more}</span></p>${all ? gauge(n, all) : ''}</div>`;
@@ -19,7 +19,7 @@ function makeSTAT() {
     return n;
   }
   function detail(log) {
-    const d = log[sel] || {}, parts = [...LEVELS.flatMap(l => [[JPN[l].name + (d[l + 'R'] ? ' 빈칸' : ''), d[l]], [JPN[l].name + ' 읽기', d[l + 'R']]]), ['일무따 외움', d.ilmk], ['일무따 퀴즈', d.ilm], ['복습', d.rev], ['들은 문장', d.heard]].filter(x => x[1]);
+    const d = log[sel] || {}, parts = [['상용한자 학습', d.han], ...LEVELS.flatMap(l => [[JPN[l].name + (d[l + 'R'] ? ' 빈칸' : ''), d[l]], [JPN[l].name + ' 읽기', d[l + 'R']]]), ['일무따 외움', d.ilmk], ['일무따 퀴즈', d.ilm], ['복습', d.rev], ['들은 문장', d.heard]].filter(x => x[1]);
     return `<p class="day"><b>${name(sel)}</b> ${parts.length ? parts.map(([k, n]) => `<span>${k} ${n}</span>`).join('') : '<span>기록 없음</span>'}</p>`;
   }
   function calendar(log) {
@@ -36,11 +36,14 @@ function makeSTAT() {
   }
   const ARROW = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 
+  /* 진도 카드는 제목을 눌러 닫고 연다. 닫은 것은 기기에 남는다 */
+  const shut = new Set(read('fold', []));
+  const fold = (k, name, side, body) => `<h2 class="fold"><button data-act="stat" data-v="fold" data-id="${k}" aria-expanded="${!shut.has(k)}">${name}<span>${side}</span>${ARROW('M6 9.500l6 6 6-6')}</button></h2>${shut.has(k) ? '' : body()}`;
   /* 진도 칸 — 칸마다 고리 두 개(바깥 · 안)가 외운 만큼 찬다. cell = { no, name, a: [외움, 모두], b: [외움, 모두] }, 자료가 없으면 a 가 없다 */
   const joyoCells = () => Array.from({ length: UNIT_ALL }, (_, i) => {
     const no = i + 1, ws = UNITS[no]; if (!ws) return { no };
     const rs = ws.filter(w => w.w.includes('[')), n = (b, l) => [l.filter(w => b.known.has(w.id)).length, l.length];
-    return { no, name: unitSpan(no), a: n(BOOKS.blank, ws), b: n(BOOKS.read, rs) };
+    return { no, name: unitSpan(no), more: ((gs) => `학습 ${gs.filter(g => han.has(g.kanji)).length} / ${gs.length}자`)([...new Set(ws.map(w => w.g))]), a: n(BOOKS.blank, ws), b: n(BOOKS.read, rs) };
   });
   const arc = (r, [n, all], cls) => `<circle class="track" cx="22" cy="22" r="${r}"/>${n ? `<circle class="${cls}" cx="22" cy="22" r="${r}" pathLength="100" stroke-dasharray="${n >= all ? 100 : Math.max(2, Math.min(97, n / all * 100)).toFixed(1)} 100"/>` : ''}`;
   function rings(act, cells, names, sel, title) {
@@ -49,7 +52,7 @@ function makeSTAT() {
     const sum = (k, i) => `<span class="ringkey k${k}">${names[i]} ${num(tot(k))}${pct(...tot(k))}</span>`;
     return `<p class="ringsum">${sum('a', 0)}${sum('b', 1)}</p>
       <div class="ringgrid">${cells.map(c => `<button data-act="stat" data-v="${act}" data-id="${c.no}" ${c.a ? `aria-pressed="${c === on}" class="${full(c) ? 'full' : ''}" aria-label="${title(c.no)}, ${names[0]} ${c.a[0]} / ${c.a[1]}, ${names[1]} ${c.b[0]} / ${c.b[1]}"` : `disabled aria-label="${title(c.no)}, 자료 없음"`}><svg viewBox="0 0 44 44" aria-hidden="true">${arc(19.5, c.a || [0, 1], 'ra')}${arc(14.5, c.b || [0, 1], 'rb')}</svg><span>${c.no}</span></button>`).join('')}</div>
-      <p class="day"><b>${title(on.no)} <span lang="ja">${on.name}</span></b><span>${names[0]} ${on.a[0]} / ${on.a[1]}</span><span>${names[1]} ${on.b[0]} / ${on.b[1]}</span></p>`;
+      <p class="day"><b>${title(on.no)} <span lang="ja">${on.name}</span></b>${on.more ? `<span>${on.more}</span>` : ''}<span>${names[0]} ${on.a[0]} / ${on.a[1]}</span><span>${names[1]} ${on.b[0]} / ${on.b[1]}</span></p>`;
   }
 
   function draw() {
@@ -57,15 +60,14 @@ function makeSTAT() {
     const ilm = ILM.progress(), known = (l, b, f = () => true) => WORDS[l].filter(w => f(w) && b.known.has(w.id)).length;
     const extra = ['life', 'exam'].map(l => [JPN[l].name, sum(d, l, l + 'R')]).concat([['일무따 퀴즈', d.ilm || 0], ['복습', d.rev || 0], ['들은 문장', d.heard || 0]]);
     $('#main').innerHTML = `<section class="card stats"><h2>오늘 <span>${n ? `${n}일째 이어서` : ''}</span></h2>
-        ${row('상용한자 빈칸', d.joyo || 0, g)}${row('상용한자 읽기', d.joyoR || 0, g)}${row('일무따 외움', d.ilmk || 0, DAILY)}
+        ${row('상용한자 학습', d.han || 0, studySet().length)}${row('상용한자 빈칸', d.joyo || 0, g)}${row('상용한자 읽기', d.joyoR || 0, g)}${row('일무따 외움', d.ilmk || 0, DAILY)}
         <div class="tiles">${extra.map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
         ${late ? `<p class="meta">지금 복습할 단어가 ${late}개 있습니다.</p>` : ''}</section>
       <section class="card stats"><h2>데일리 트래커</h2>${calendar(log)}</section>
-      <section class="card stats"><h2>상용한자 진도 <span>unit ${UNIT_ALL}개</span></h2>${rings('unit', joyoCells(), ['빈칸', '읽기'], selU, i => `unit${i}`)}</section>
-      <section class="card stats"><h2>일무따 진도 <span>60과</span></h2>${ilm ? rings('lesson', ilm.lessons, ['단어', '문장'], selL, i => `${i}과`) + '<p class="meta">퀴즈에서 한 번에 맞혔거나 「외움」을 누른 것을 셉니다.</p>' : '<p class="meta">일무따 진도를 불러오는 중입니다.</p>'}</section>
-      <section class="card stats"><h2>그 밖의 진도</h2>
-        ${row('생활표현', known('life', BOOKS.blank), WORDS.life.length, pct(known('life', BOOKS.blank), WORDS.life.length))}
-        ${grades('exam').map(gr => { const all = WORDS.exam.filter(w => w.g.jlpt === gr).length, k = known('exam', BOOKS.blank, w => w.g.jlpt === gr); return row('시험필수 ' + gr, k, all, pct(k, all)); }).join('')}</section>`;
+      <section class="card stats">${fold('joyo', '상용한자 진도', `unit ${UNIT_ALL}개`, () => rings('unit', joyoCells(), ['빈칸', '읽기'], selU, i => `unit${i}`))}</section>
+      <section class="card stats">${fold('ilm', '일무따 진도', '60과', () => ilm ? rings('lesson', ilm.lessons, ['단어', '문장'], selL, i => `${i}과`) + '<p class="meta">퀴즈에서 한 번에 맞혔거나 「외움」을 누른 것을 셉니다.</p>' : '<p class="meta">일무따 진도를 불러오는 중입니다.</p>')}</section>
+      <section class="card stats">${fold('etc', '그 밖의 진도', '', () => `${row('생활표현', known('life', BOOKS.blank), WORDS.life.length, pct(known('life', BOOKS.blank), WORDS.life.length))}
+        ${grades('exam').map(gr => { const all = WORDS.exam.filter(w => w.g.jlpt === gr).length, k = known('exam', BOOKS.blank, w => w.g.jlpt === gr); return row('시험필수 ' + gr, k, all, pct(k, all)); }).join('')}`)}</section>`;
   }
-  return { draw, act(v, id) { if (v === 'move') { back = Math.max(0, back + +id); } else if (v === 'unit') selU = +id; else if (v === 'lesson') selL = +id; else sel = +id; const y = scrollY; draw(); scrollTo(0, y); }, enter() { back = 0; sel = today(); selU = selL = 0; } };
+  return { draw, act(v, id) { if (v === 'move') { back = Math.max(0, back + +id); } else if (v === 'fold') flip(shut, 'fold', id); else if (v === 'unit') selU = +id; else if (v === 'lesson') selL = +id; else sel = +id; const y = scrollY; draw(); scrollTo(0, y); }, enter() { back = 0; sel = today(); selU = selL = 0; } };
 }
