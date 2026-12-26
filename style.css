@@ -191,5 +191,12 @@ p.more{text-align:center;padding:14px}
 #ilmmenu button:last-child{position:relative;margin-top:9px} #ilmmenu button:last-child::before{content:"";position:absolute;inset:-5px 6px auto;border-top:1px solid var(--line)}
 .mode{font-size:17px;line-height:32px}
 [data-theme=dark] .cal .l2::before,[data-theme=dark] .key .l2{opacity:.35!important} [data-theme=dark] .cal .l3::before,[data-theme=dark] .key .l3{opacity:.55!important}
-.stats .unit{padding-left:14px;border-left:2px solid var(--line)}
+.ringsum{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:14px;color:var(--sub);margin-bottom:10px} .ringsum b{color:var(--ink);font-size:16px} .ringsum em{font-style:normal;margin-left:6px}
+.ringkey::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--ok)} .ringkey.kb::before{background:var(--kun)}
+.ringgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px 4px}
+.ringgrid button{position:relative;padding:3px;border-radius:10px;display:grid;place-items:center;font-size:14px} .ringgrid button>*{grid-area:1/1}
+.ringgrid svg{width:100%;max-width:56px;height:auto;transform:rotate(-90deg);stroke-width:3.4}
+.ringgrid .track{stroke:var(--line)} .ringgrid .ra{stroke:var(--ok)} .ringgrid .rb{stroke:var(--kun)}
+.ringgrid [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink);font-weight:700} .ringgrid .full span{color:var(--ok-text);font-weight:700}
+.ringgrid button:disabled{color:var(--sub);opacity:.45;cursor:default}
 .search+.units{margin:8px 0 0}

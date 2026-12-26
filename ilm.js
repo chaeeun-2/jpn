@@ -349,8 +349,8 @@ function makeILM() {
   return {
     progress() {                                         // 진도 화면이 묻는다. 책을 아직 안 읽었으면 읽고 다시 그린다
       if (!book) { if (!failed && !draw.asked) { draw.asked = true; load(); } return null; }
-      const got = a => a.filter(it => okd.has(it.id) || done.has(it.id)).length;
-      return { w: got(Q.WORDS), W: Q.WORDS.length, s: got(Q.SENT), S: Q.SENT.length };
+      const ws = new Set(Q.WORDS), n = a => [a.filter(it => okd.has(it.id) || done.has(it.id)).length, a.length];
+      return { lessons: LS.map(l => ({ no: l.no, name: plain(l.t), a: n(l.items.filter(it => ws.has(it))), b: n(l.items.filter(it => !ws.has(it))) })) };
     },
     kinds: () => ({ ...KIND, quiz: '퀴즈' }), now, pick(k) { k === 'quiz' ? DO.quiz() : DO.kind(k); },
     draw, stop, act: (v, id) => DO[v](id), search(v) { query = v; fill(); },
