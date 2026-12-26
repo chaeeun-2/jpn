@@ -360,7 +360,8 @@ function markDay() {
   const l = read('log', {}); (l[today()] ??= {}).joyoAll = 1; write('log', l);
 }
 /* 학습 화면의 카드 — 오늘 세트, unit 을 골랐으면 그 unit 전체 */
-const studySet = () => level === 'joyo' && unit() ? JPN.joyo.groups.filter(inPick) : setGroups();
+let againSet = [];                                     // 「한자 다시보기」로 보는 한자. 누를 때 정하고 보는 동안 그대로 둔다
+const studySet = () => hanAgain ? againSet : level === 'joyo' && unit() ? JPN.joyo.groups.filter(inPick) : setGroups();
 function learnHan(k, fromList) {
   const set = studySet(), log = hanLog(), off = han.has(k);
   off ? han.delete(k) : han.add(k);
@@ -415,7 +416,7 @@ function studyView() {
   const now = set.find(x => x.kanji === hanNow) || set.find(x => !han.has(x.kanji)) || set.at(-1), bar = `${topBar(didHan(), STUDY_DAY, now?.unit, 'han')}${free && grade() ? `<div class="bar"><span class="gap"></span>${gradePick()}</div>` : ''}`;
   if (n === set.length && !hanAgain) return bar + `<div class="empty"><h2>${!set.length ? free ? '여기에 해당하는 한자가 없습니다' : '한자를 모두 학습했습니다' : free ? `${unitName(free)} 한자를 모두 학습했습니다` : '오늘 학습을 마쳤습니다'}</h2>
     <p lang="ja" class="hanlist">${set.map(g => g.kanji).join(' ')}</p><button class="go more" data-act="step" data-v="quiz">퀴즈 풀기</button>
-    ${n ? '<button class="pill" data-act="hanagain">오늘 한자 다시 보기</button>' : ''}${!free && got < all.length ? `<button class="pill" data-act="hanmore">${Math.min(STUDY_MORE, all.length - got)}자 더 학습하기</button>` : ''}</div>`;
+    ${n ? '<button class="pill" data-act="hanagain">한자 다시보기</button>' : ''}${!free && got < all.length ? `<button class="pill" data-act="hanmore">${Math.min(STUDY_MORE, all.length - got)}자 더 학습하기</button>` : ''}</div>`;
   const g = set.find(x => x.kanji === hanNow) || (hanAgain ? set[0] : set.find(x => !han.has(x.kanji))); hanNow = g.kanji;
   const move = (v, label, d) => `<button class="icon" data-act="hanmove" data-v="${v}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></button>`;
   return bar + `<section class="card study"><p class="meta">${set.indexOf(g) + 1} / ${set.length}</p><div class="hanja" lang="ja">${g.kanji}</div><h2>${g.hunum}</h2>
@@ -548,7 +549,10 @@ const ACT = {
   han(v, id) { hush(); learnHan(id); render(); },
   hanlist(v, id) { learnHan(id, true); fillList(); },    // 리스트에서 한자의 외움을 켜고 끈다
   hanmove(v) { const s = studySet(), i = s.findIndex(g => g.kanji === hanNow); hanNow = s[(i + +v + s.length) % s.length].kanji; hush(); render(); },
-  hanagain() { hanAgain = true; hanNow = ''; render(); },
+  hanagain() {                                         // 오늘 분량이면 그 한자가 든 unit 에서 지금까지 학습한 한자 전부
+    const us = new Set(studySet().map(g => g.unit)); againSet = unit() ? studySet() : JPN.joyo.groups.filter(g => us.has(g.unit) && han.has(g.kanji));
+    hanAgain = true; hanNow = ''; render(); scrollTo(0, 0);
+  },
   hanmore() {
     const s = daySet(), on = [...s.ks, ...s.add];
     s.add.push(...JPN.joyo.groups.map(g => g.kanji).filter(k => !han.has(k) && !on.includes(k)).slice(0, STUDY_MORE)); write('joyo.set', s); hanNow = ''; render();
