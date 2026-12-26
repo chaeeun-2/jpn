@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""data/*.json 을 검사하고 앱이 읽는 파일(words.js · sw.js · manifest · 아이콘)을 만든다.
+"""data/*.json 을 검사하고 앱이 읽는 파일(words.js · sw.js · manifest)을 만든다.
 
   python3 scripts/build.py
 
@@ -68,24 +68,6 @@ def load():
     return out, errs
 
 
-def icons():
-    from PIL import Image, ImageDraw, ImageFont
-    font = next((p for p in ("/System/Library/Fonts/ヒラギノ明朝 ProN.ttc",
-                             "/System/Library/Fonts/Hiragino Mincho ProN.ttc") if Path(p).exists()), None)
-    if not font:
-        sys.exit("아이콘용 글꼴(히라기노 명조)을 찾지 못함")
-    n = 1024
-    im = Image.new("RGB", (n, n), "#F7FAF8")
-    d = ImageDraw.Draw(im)
-    for a in range(0, n, 44):
-        d.line([(n // 2, a), (n // 2, a + 22)], fill="#A9CDB9", width=6)
-        d.line([(a, n // 2), (a + 22, n // 2)], fill="#A9CDB9", width=6)
-    d.text((n / 2, n / 2), "字", font=ImageFont.truetype(font, 560, index=1), fill="#17222E", anchor="mm")
-    d.ellipse([132, 132, n - 132, n - 132], outline="#DB3A26", width=38)
-    for s in (180, 192, 512):
-        im.resize((s, s), Image.LANCZOS).save(ROOT / "icons" / f"icon-{s}.png")
-
-
 SW = """/* 자동 생성 — scripts/build.py. 직접 고치지 말 것. */
 const V = 'jpn-%s';
 const SHELL = %s;
@@ -119,21 +101,25 @@ def main():
     js = "/* 자동 생성 — scripts/build.py. 직접 고치지 말 것. */\nwindow.JPN = " \
          + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n"
     (ROOT / "words.js").write_text(js, encoding="utf-8")
-    if not (ROOT / "icons" / "icon-512.png").exists():
-        icons()
+    # 아이콘 주소에 버전을 붙인다 — 같은 주소면 iPhone 이 옛 아이콘을 계속 쓴다
+    v = hashlib.sha256((ROOT / "icons" / "icon-180.png").read_bytes()).hexdigest()[:8]
+    page = ROOT / "index.html"
+    page.write_text(re.sub(r"(icons/icon-\d+\.png)(\?v=\w+)?", rf"\1?v={v}", page.read_text(encoding="utf-8")), encoding="utf-8")
     (ROOT / "manifest.webmanifest").write_text(json.dumps({
         "name": "한자 퀴즈", "short_name": "한자 퀴즈", "lang": "ko",
         "start_url": "./", "scope": "./", "display": "standalone",
         "background_color": "#E8EEF0", "theme_color": "#E8EEF0",
-        "icons": [{"src": f"./icons/icon-{s}.png", "sizes": f"{s}x{s}", "type": "image/png"} for s in (192, 512)],
+        "icons": [
+            *({"src": f"./icons/icon-{s}.png?v={v}", "sizes": f"{s}x{s}", "type": "image/png"} for s in (192, 512)),
+            {"src": f"./icons/icon-maskable-512.png?v={v}", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
     }, ensure_ascii=False, indent=1), encoding="utf-8")
     h = hashlib.sha256(js.encode())
     for f in APP:
         h.update((ROOT / f).read_bytes())
     shell = ["./", *(f"./{f}" for f in APP), "./words.js", "./manifest.webmanifest", "./icons/icon-180.png"]
     (ROOT / "sw.js").write_text(SW % (h.hexdigest()[:12], json.dumps(shell)), encoding="utf-8")
-    for v in data.values():
-        print(f"{v['name']}: 묶음 {len(v['groups'])}개 · 단어 {sum(len(g['words']) for g in v['groups'])}개")
+    for d in data.values():
+        print(f"{d['name']}: 묶음 {len(d['groups'])}개 · 단어 {sum(len(g['words']) for g in d['groups'])}개")
 
 
 if __name__ == "__main__":

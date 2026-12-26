@@ -2,7 +2,7 @@
 const $ = s => document.querySelector(s);
 const RUBY = /\[([^\[\]|{}]+)\|([^\[\]|{}]+)\]/g;
 const plain = s => s.replace(RUBY, '$1');
-const kana = s => s.replace(RUBY, '$2');
+const kana = s => s.replace(RUBY, '$2').replace('～', '');
 const ruby = s => s.replace(RUBY, '<ruby>$1<rt>$2</rt></ruby>');
 const stem = s => s.replace(/[^\]]+$/, '');            // 뒤에 붙은 가나를 뗀 부분: 大きい · 大きな → 같은 값
 const hira = s => s.toLowerCase().replace(/\s+/g, '').replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
@@ -10,6 +10,8 @@ const hira = s => s.toLowerCase().replace(/\s+/g, '').replace(/[ァ-ヶ]/g, c =>
 const ICON = {
   sound: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></svg>',
   mark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 4h11v16L12 15.800 6.500 20z"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>',
   mix: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.500c4.500 0 6 10 10.500 10h4M3 17h3.500c1.700 0 3-1.400 4-3.200M13 10.200C14 8.400 15.300 7 17 7h4M18.500 4.500 21 7l-2.500 2.500M18.500 14.500 21 17l-2.500 2.500"/></svg>'
 };
 
@@ -38,6 +40,13 @@ let view = read('view', 'card') === 'list' ? 'list' : 'card';
 let onlyMarks = false, filter = 'all', query = '';
 let deck = [], opts = [], picked = null;
 const opened = new Set();
+
+/* 급수(N3 · N2 · N1)가 섞인 단계에서만 급수를 고른다 */
+const grades = lv => [...new Set(JPN[lv].groups.map(g => g.jlpt).filter(Boolean))];
+const grade = () => { const g = read('grade.' + level, ''); return grades(level).includes(g) ? g : ''; };
+const words = () => { const g = grade(); return g ? WORDS[level].filter(w => w.g.jlpt === g) : WORDS[level]; };
+const gradePick = () => grades(level).length < 2 ? '' :
+  `<button class="pill" data-act="grade" aria-pressed="${!!grade()}" aria-label="급수 바꾸기, 지금 ${grade() || '전체'}">${grade() || '전체 급수'}</button>`;
 
 const shuffle = a => {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
@@ -79,7 +88,7 @@ function saySentence(w, full) {
 }
 
 /* ── 카드 ── */
-const pool = () => WORDS[level].filter(w => !known.has(w.id) && (!onlyMarks || marks.has(w.id)));
+const pool = () => words().filter(w => !known.has(w.id) && (!onlyMarks || marks.has(w.id)));
 function deal() {
   const last = deck[0];
   deck = shuffle(pool());
@@ -89,12 +98,14 @@ function deal() {
 function ask() {
   picked = null; opts = [];
   const w = deck[0]; if (!w) return;
-  // 보기: 같은 한자의 단어를 먼저 쓴다. 문법상 둘 다 답이 되는 짝(大きい · 大きな)과 뜻이 같은 말은 뺀다
+  // 보기: 같은 한자의 단어(시험필수는 같은 급수 · 같은 품사)를 먼저 쓴다. 문법상 둘 다 답이 되는 짝(大きい · 大きな)과 뜻이 같은 말은 뺀다
   const seen = new Set([plain(w.w)]);
-  const near = o => o.g === w.g ? 0 : o.lv === w.lv ? 1 : 2;
+  const near = o => (o.lv !== w.lv ? 8 : 0) + (o.g.jlpt !== w.g.jlpt ? 4 : 0) + (w.g.kanji ? (o.g === w.g ? 0 : 2) : (o.pos === w.pos ? 0 : 2));
+  const senses = s => s.replace(/\([^)]*\)/g, '').split(/[,;]/).map(x => x.trim()).filter(Boolean);
+  const mine = new Set(senses(w.ko));
   const others = shuffle(Object.values(BY)).sort((a, b) => near(a) - near(b)).filter(o => {
     const p = plain(o.w);
-    if (seen.has(p) || o.ko === w.ko || (w.w.includes('[') && stem(o.w) === stem(w.w))) return false;
+    if (seen.has(p) || senses(o.ko).some(s => mine.has(s)) || (w.w.includes('[') && stem(o.w) === stem(w.w))) return false;
     seen.add(p); return true;
   });
   opts = shuffle([w, ...others.slice(0, 3)]);
@@ -121,9 +132,9 @@ const readings = g => [
 ].filter(Boolean).join('<br>');
 
 function cardView() {
-  const all = WORDS[level], w = deck[0], kn = all.filter(x => known.has(x.id)).length;
+  const all = words(), w = deck[0], kn = all.filter(x => known.has(x.id)).length;
   if (!all.length) return `<div class="empty"><h2>${JPN[level].name} 단어가 아직 없습니다</h2><p>캡처나 PDF를 라임에게 주면<br>이 단계에 퀴즈가 생깁니다.</p></div>`;
-  const bar = `<div class="bar"><span class="count">외움 <b>${kn}</b> / ${all.length}</span>
+  const bar = `<div class="bar"><span class="count">외움 <b>${kn}</b> / ${all.length}</span>${gradePick()}
     <button class="pill" data-act="onlymarks" aria-pressed="${onlyMarks}">책갈피만</button>
     <button class="pill" data-act="shuffle">${ICON.mix}셔플</button></div>`;
   if (!w) {
@@ -157,10 +168,11 @@ function listView() {
     <div class="chips" id="chips"></div><div id="rows"></div>`;
 }
 function fillList() {
-  $('#chips').innerHTML = Object.entries(FILTERS).map(([k, [n, f]]) =>
-    `<button class="pill" data-act="filter" data-v="${k}" aria-pressed="${filter === k}">${n} ${WORDS[level].filter(f).length}</button>`).join('');
+  $('#chips').innerHTML = gradePick() + Object.entries(FILTERS).map(([k, [n, f]]) =>
+    `<button class="pill" data-act="filter" data-v="${k}" aria-pressed="${filter === k}">${n} ${words().filter(f).length}</button>`).join('');
   const q = hira(query);
   const html = JPN[level].groups.map(g => {
+    if (grade() && g.jlpt !== grade()) return '';
     const ws = g.words.filter(w => FILTERS[filter][1](w) && w.hay.includes(q));
     if (!ws.length) return '';
     return `<section class="group"><h2>${g.kanji ? `<span class="kan" lang="ja"><span>${g.kanji}</span></span>` : ''}<span>${g.hunum || g.title}<span class="meta">${readings(g)}</span></span></h2>
@@ -183,10 +195,22 @@ function render() {
   $('#main').innerHTML = view === 'card' ? cardView() : listView();
   if (view === 'list') { $('#q').value = query; fillList(); }
 }
+function paintTheme() {
+  const dark = document.documentElement.dataset.theme === 'dark', b = $('#theme');
+  b.innerHTML = dark ? ICON.sun : ICON.moon;
+  b.setAttribute('aria-label', dark ? '라이트 모드로' : '다크 모드로');
+  $('meta[name=theme-color]').content = dark ? '#111A21' : '#E8EEF0';
+}
 let tt;
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2600); }
 
 const ACT = {
+  grade() {
+    const all = ['', ...grades(level)];
+    write('grade.' + level, all[(all.indexOf(grade()) + 1) % all.length]); hush();
+    view === 'card' ? (deal(), render()) : fillList();
+  },
+  theme() { const d = document.documentElement.dataset; d.theme = d.theme === 'dark' ? 'light' : 'dark'; write('theme', d.theme); paintTheme(); },
   level(v) { level = v; write('level', v); query = ''; hush(); deal(); render(); scrollTo(0, 0); },
   view(v) {
     if (v === view) return;
@@ -212,5 +236,5 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => { if (e.target.id === 'q') { query = e.target.value; fillList(); } });
 
-deal(); render();
+deal(); render(); paintTheme();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
