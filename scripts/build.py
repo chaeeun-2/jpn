@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LEVELS = [("joyo", "상용한자"), ("life", "생활표현"), ("exam", "시험필수")]
-APP = ["index.html", "style.css", "app.js", "ilmquiz.js", "ilm.js", "ilmutta/book.json"]
+APP = ["index.html", "style.css", "app.js", "ilmquiz.js", "ilm.js", "stat.js", "ilmutta/book.json"]
 RUBY = re.compile(r"\[([^\[\]|{}]+)\|([ぁ-ゖー]+)\]")
 KANJI = re.compile(r"[\u3400-\u9fff々]")
 TYPES = {"음", "훈", "예외", ""}

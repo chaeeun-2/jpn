@@ -30,9 +30,9 @@ function makeILM() {
       const last = ID[read('ilm.pos', '')];
       openNo = last ? last.l.no : 1;
       build(last);
-      Q = makeQuiz(ALL); if (!RANGE[range] && !LS[range - 1]) range = 1; if (quiz) deal();
+      Q = makeQuiz(ALL); if (!RANGE[range] && !LS[range - 1]) range = openNo; if (quiz) deal();
     } catch { failed = true; }
-    if (level === 'ilm') render();
+    if (level === 'ilm' || view === 'stat') render();
   }
   function build(keep) {
     const now = keep || list[at];
@@ -50,18 +50,22 @@ function makeILM() {
   let queue = [], q = null, picked = null, total = 0, right = 0, first = 0, wrong = [];
   const miss = new Set(read('ilm.miss', []));
   const RANGE = { miss: ['틀린 문제', () => ALL.filter(it => miss.has(it.id))], marks: ['책갈피한 것', () => ALL.filter(it => marks.has(it.id))], all: ['60과 전체', () => ALL] };
+  const DAILY = 20, solved = () => read('log', {})[today()]?.ilm || 0;     // 하루 20문제
+  let base = 0;                                          // 이 판을 시작할 때 오늘 이미 푼 문제
+  const okd = new Set(read('ilm.ok', []));               // 한 번에 맞힌 것 — 진도에 세고, 다음 문제에서 뒤로 미룬다
   const inRange = () => RANGE[range] ? RANGE[range][1]() : LS[range - 1].items;
   function deal(list) {
-    queue = list || Q.round(inRange(), qt).map(([it, t]) => ({ it, t })); total = queue.length; right = first = 0; wrong = []; ask();
+    base = !list && solved() < DAILY ? solved() : 0;
+    queue = list || Q.round(inRange(), qt, DAILY - base, okd).map(([it, t]) => ({ it, t })); total = queue.length; right = first = 0; wrong = []; ask();
   }
   function ask() { const n = queue[0]; picked = null; q = n ? Object.assign(Q.make(n.it, n.t), { again: n.again }) : null; }
   const hear = () => { if (quiz && q?.type === 'hear' && !picked) start(q.it, true); };   // 누른 직후에만 부른다 — 저절로 소리가 나지 않게
   function choose(id) {
     if (picked || !q) return;
     picked = id; const n = queue.shift();
-    if (id === Q.answer(q)) { right++; if (!n.again) { first++; miss.delete(n.it.id); } }
-    else { if (!n.again) wrong.push({ it: n.it, t: n.t }); miss.add(n.it.id); queue.push({ ...n, again: true }); }
-    write('ilm.miss', [...miss]); draw(); $('.go')?.focus({ preventScroll: true });
+    if (id === Q.answer(q)) { right++; track('ilm'); if (!n.again) { first++; miss.delete(n.it.id); okd.add(n.it.id); } }
+    else { if (!n.again) wrong.push({ it: n.it, t: n.t }); miss.add(n.it.id); okd.delete(n.it.id); queue.push({ ...n, again: true }); }
+    write('ilm.miss', [...miss]); write('ilm.ok', [...okd]); draw(); $('.go')?.focus({ preventScroll: true });
   }
 
   /* ── 소리 ── */
@@ -125,6 +129,7 @@ function makeILM() {
       const f = src, one = !!single; if (au.src.startsWith('blob:')) return stop();
       playing = false; au.pause(); ready(f).then(() => { if (src === f) { src = ''; start(it, one); } }).catch(() => stop()); return;
     }
+    track('heard');
     if (single) return stop();
     if (loop) return start(it);
     let n = at + 1; while (n < list.length && !list[n].a) n++;
@@ -173,8 +178,9 @@ function makeILM() {
   /* ── 화면 ── */
   const wait = () => failed ? '<div class="empty"><h2>일무따를 불러오지 못했습니다</h2><p>인터넷 연결을 확인해 주세요.</p><button class="pill" data-act="ilm" data-v="reload">다시 불러오기</button></div>' : '<div class="empty"><p>불러오는 중입니다.</p></div>';
   const btn = (v, on, html, more = '') => `<button class="pill" data-act="ilm" data-v="${v}" aria-pressed="${on}" ${more}>${html}</button>`;
-  const seg = `kindseg`;
-  const kinds = () => `<div class="seg" id="${seg}" role="group" aria-label="무엇을 볼지">${Object.entries(KIND).map(([k, n]) => `<button data-act="ilm" data-v="kind" data-id="${k}" aria-pressed="${kind === k && !(quiz && view === 'card')}">${n}</button>`).join('')}${view === 'card' ? `<button data-act="ilm" data-v="quiz" aria-pressed="${quiz}">퀴즈</button>` : ''}</div>`;
+  /* 전체 · 단어 · 문형 · 회화 · 퀴즈는 위쪽 「일무따」 탭의 상자에서 고른다(app.js). 화면에는 지금 고른 것의 이름만 둔다 */
+  const now = () => quiz && view !== 'list' ? 'quiz' : kind;
+  const title = () => `<h2 class="mode">${now() === 'quiz' ? '퀴즈' : KIND[kind]}</h2>`;
   const picker = no => `<button class="lesson" data-act="ilm" data-v="sheet" aria-haspopup="dialog" aria-label="과 고르기, 지금 ${RANGE[no] ? RANGE[no][0] : no + '과'}">${RANGE[no] ? `<span>${RANGE[no][0]}</span>` : `<b>${no}과</b><span><span lang="ja">${plain(LS[no - 1].t)}</span> ${LS[no - 1].m}</span>`}${IC.down}</button>`;
   /* 과 고르기 창 — 아래에서 올라온다. 퀴즈에서는 틀린 문제 · 책갈피 · 전체도 고를 수 있다 */
   const sheet = document.createElement('dialog'); sheet.className = 'sheet'; sheet.setAttribute('aria-label', '과 고르기'); document.body.append(sheet);
@@ -201,15 +207,15 @@ function makeILM() {
   const snd = it => `<button class="icon" data-act="ilm" data-v="one" data-id="${it.id}" aria-label="이 문장 듣기">${ICON.sound}</button>`;
 
   function quizCard() {
-    const bar = `<div class="bar">${kinds()}<span class="gap"></span>${total ? `<span class="meta">${Math.min(right + (picked && picked === Q.answer(q) ? 0 : 1), total)} / ${total}</span>` : ''}</div>
+    const bar = `<div class="bar">${title()}<span class="gap"></span><span class="meta today">오늘 <b>${solved()}</b>${solved() > DAILY || !base && solved() - right >= DAILY ? '개' : ` / ${DAILY}`}</span></div>
       <div class="bar">${picker(range)}</div>
       <div class="bar"><div class="seg" role="group" aria-label="문제 종류">${Object.entries(QT).map(([k, n]) => `<button data-act="ilm" data-v="qt" data-id="${k}" aria-pressed="${qt === k}">${n}</button>`).join('')}</div></div>
-      ${total ? `<div class="gauge"><i style="width:${right / total * 100}%"></i></div>` : ''}`;
+      ${total ? `<div class="gauge"><i style="width:${(base + right) / (base + total) * 100}%"></i></div>` : ''}`;
     const end = (h, p, b) => bar + `<div class="empty"><h2>${h}</h2><p>${p}</p>${b}</div>`;
     if (!total) return range === 'miss' && !miss.size ? end('틀린 문제가 없습니다', '퀴즈에서 틀린 문제가 여기에 모입니다.', '')
       : range === 'marks' && !marks.size ? end('책갈피한 것이 없습니다', '카드 오른쪽 위 책갈피를 누르면 여기에 모입니다.', '')
       : end('낼 수 있는 문제가 없습니다', '이 범위에는 이 종류의 문제가 없습니다.', '<button class="pill" data-act="ilm" data-v="qt" data-id="mix">섞어서 풀기</button>');
-    if (!q) return end(`${total}문제를 마쳤습니다`, `한 번에 맞힌 문제는 ${first}개, 틀린 문제는 ${wrong.length}개입니다.`,
+    if (!q) return end(solved() >= DAILY && solved() - right < DAILY ? '오늘 분량을 마쳤습니다' : `${total}문제를 마쳤습니다`, `한 번에 맞힌 문제는 ${first}개, 틀린 문제는 ${wrong.length}개입니다.`,
       `${wrong.length ? '<button class="go more" data-act="ilm" data-v="redo">틀린 문제만 다시</button><button class="pill" data-act="ilm" data-v="again">새 문제로 한 판 더</button>' : '<button class="go more" data-act="ilm" data-v="again">새 문제로 한 판 더</button>'}
        ${LS[range] && !RANGE[range] ? `<button class="pill" data-act="ilm" data-v="lesson" data-id="${range + 1}">${range + 1}과 풀기</button>` : ''}`);
     const it = q.it, key = Q.answer(q), ok = picked === key, w = q.w;
@@ -232,7 +238,7 @@ function makeILM() {
     if (!book) return wait();
     if (quiz) return quizCard();
     const it = cur();
-    const bar = `<div class="bar">${kinds()}<span class="gap"></span>${btn('only', only, '책갈피만')}</div>
+    const bar = `<div class="bar">${title()}<span class="gap"></span>${btn('only', only, '책갈피만')}</div>
       <div class="bar">${picker(it ? it.l.no : 1)}</div>
       <div class="bar">${voiceBtn()}${btn('speed', speed !== 1, speed + '배', 'aria-label="빠르기 바꾸기"')}${btn('hide', hide, '뜻 가리기')}<span class="gap"></span><button class="pill" id="ilmsave" data-act="ilm" data-v="save"></button></div>`;
     if (!it) return bar + '<div class="empty"><h2>책갈피한 문장이 없습니다</h2><p>카드 오른쪽 위 책갈피를 누르면 여기에 모입니다.</p><button class="pill" data-act="ilm" data-v="only">전체로 듣기</button></div>';
@@ -265,7 +271,7 @@ function makeILM() {
   function listing() {
     if (!book) return wait();
     return `<input class="search" id="q" type="search" placeholder="60과 전체에서 검색" aria-label="검색" autocomplete="off">
-      <div class="bar tight">${kinds()}<span class="gap"></span>${voiceBtn()}</div>
+      <div class="bar tight">${title()}<span class="gap"></span>${voiceBtn()}</div>
       <div class="bar tight">${picker(openNo)}</div>
       <div class="chips" id="chips"></div><div id="rows"></div>`;
   }
@@ -301,13 +307,14 @@ function makeILM() {
     reload() { draw.asked = false; failed = false; draw(); },
     quiz() {
       if (quiz) return; stop(); quiz = true; write('ilm.quiz', true);
-      range = cur()?.l.no || 1; write('ilm.range', range); deal(); draw(); hear();      // 듣던 과에서 바로 문제를 낸다
+      if (!book) { range = 0; return draw(); }            // 책을 읽은 뒤 듣던 과로 정한다
+      range = cur()?.l.no || 1; write('ilm.range', range); deal(); draw(); hear();
     },
     qt(k) { stop(); qt = k; write('ilm.qt', k); deal(); draw(); hear(); },
     choose, redo() { deal(wrong); draw(); hear(); }, again() { deal(); draw(); hear(); },
     qnext() { stop(); if (!picked && queue.length > 1) queue.push(queue.shift()); ask(); draw(); scrollTo(0, 0); hear(); },
     sheet: openSheet, shut: () => sheet.close(), lesson: toLesson,
-    kind(k) { if (view === 'card') { stop(); if (quiz) { quiz = false; write('ilm.quiz', false); } } kind = k; write('ilm.kind', k); build(); draw(); },
+    kind(k) { if (view === 'card' || quiz) stop(); quiz = false; write('ilm.quiz', false); kind = k; write('ilm.kind', k); build(); draw(); },
     only() { stop(); only = !only; build(); draw(); },
     voice() {
       const on = playing && !single; stop(); voiceMode = voiceMode === 'a' ? 'b' : 'a'; write('ilm.voice', voiceMode); draw();
@@ -331,7 +338,13 @@ function makeILM() {
     filter(k) { filter = k; fill(); }
   };
   return {
+    progress() {                                         // 진도 화면이 묻는다. 책을 아직 안 읽었으면 읽고 다시 그린다
+      if (!book) { if (!failed && !draw.asked) { draw.asked = true; load(); } return null; }
+      const got = a => a.filter(it => okd.has(it.id) || done.has(it.id)).length;
+      return { w: got(Q.WORDS), W: Q.WORDS.length, s: got(Q.SENT), S: Q.SENT.length };
+    },
+    kinds: () => ({ ...KIND, quiz: '퀴즈' }), now, pick(k) { k === 'quiz' ? DO.quiz() : DO.kind(k); },
     draw, stop, act: (v, id) => DO[v](id), search(v) { query = v; fill(); },
-    enter() { query = ''; }, toView(v) { stop(); if (v === 'list' && cur()) openNo = cur().l.no; }
+    enter() { query = ''; }, toView(v) { if (quiz) stop(); if (v === 'list' && cur()) openNo = cur().l.no; }
   };
 }
