@@ -71,7 +71,11 @@ const opened = new Set();
 /* 급수(N3 · N2 · N1)가 섞인 단계에서만 급수를 고른다 */
 const grades = lv => [...new Set(JPN[lv].groups.map(g => g.jlpt).filter(Boolean))];
 const grade = () => { const g = read('grade.' + level, ''); return grades(level).includes(g) ? g : ''; };
-const words = () => { const g = grade(); return g ? WORDS[level].filter(w => w.g.jlpt === g) : WORDS[level]; };
+/* 상용한자는 책의 unit 으로도 고른다. 0 = 전체 */
+const UNITS = {}; for (const w of WORDS.joyo) (UNITS[w.g.unit] ??= []).push(w);
+const unit = () => { const u = read('unit', 0); return level === 'joyo' && UNITS[u] ? u : 0; };
+const inPick = g => (!grade() || g.jlpt === grade()) && (!unit() || g.unit === unit());
+const words = () => WORDS[level].filter(w => inPick(w.g));
 const gradePick = () => grades(level).length < 2 ? '' :
   `<button class="pill" data-act="grade" aria-pressed="${!!grade()}" aria-label="급수 바꾸기, 지금 ${grade() || '전체'}">${grade() || '전체 급수'}</button>`;
 
@@ -79,6 +83,33 @@ const shuffle = a => {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 };
+
+/* 섞는 범위 — 한 번 다 훑은 unit 끼리만 함께 섞는다. 아직 훑는 중인 unit 은 그 안에서만 섞고 번호 순서대로 뒤에 둔다.
+   훑음 = unit 의 모든 단어를 한 번은 풀었거나(맞고 틀림 상관없이) 외움으로 둔 것 */
+const seen = new Set(read('seen', []));
+const swept = u => UNITS[u].every(w => seen.has(w.id) || BOOKS.blank.known.has(w.id) || BOOKS.read.known.has(w.id));
+let sweptNow = new Set();                              // 섞을 때 정하고, 다음에 섞을 때까지 그대로 쓴다
+const block = w => !w.g.unit || sweptNow.has(w.g.unit) ? 0 : w.g.unit;
+function mixUp(list) {
+  sweptNow = new Set(Object.keys(UNITS).map(Number).filter(swept));
+  const by = new Map(); for (const w of list) by.set(block(w), [...(by.get(block(w)) || []), w]);
+  return [...by.keys()].sort((a, b) => a - b).flatMap(k => shuffle(by.get(k)));
+}
+/* 다시 물을 카드는 같은 범위의 맨 뒤로 보낸다 */
+function putBack(w) { const i = deck.findLastIndex(x => block(x) === block(w)); deck.splice(i < 0 ? deck.length : i + 1, 0, w); }
+
+/* unit 고르기 창 */
+const unitName = u => u ? `unit${u}` : '전체 unit';
+const unitSpan = u => `${UNITS[u][0].g.kanji} ~ ${UNITS[u].at(-1).g.kanji}`;
+const unitPick = () => level !== 'joyo' ? '' : `<div class="bar units"><button class="lesson" data-act="units" aria-haspopup="dialog" aria-label="unit 고르기, 지금 ${unitName(unit())}"><b>${unitName(unit())}</b><span lang="ja">${unit() ? unitSpan(unit()) : ''}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg></button></div>`;
+const unitSheet = document.createElement('dialog'); unitSheet.className = 'sheet'; unitSheet.setAttribute('aria-label', 'unit 고르기'); document.body.append(unitSheet);
+unitSheet.addEventListener('click', e => { if (e.target === unitSheet) unitSheet.close(); });
+function openUnits() {
+  const row = (u, ws, icon) => { const rs = ws.filter(w => w.w.includes('[')), n = (b, a) => a.filter(w => b.known.has(w.id)).length;
+    return `<button data-act="unit" data-v="${u}" ${u === unit() ? 'aria-current="true"' : ''}>${icon}<span><strong>${unitName(u)}${u ? ` <span lang="ja">${unitSpan(u)}</span>` : ''}</strong><small>빈칸 ${n(BOOKS.blank, ws)} / ${ws.length}, 읽기 ${n(BOOKS.read, rs)} / ${rs.length}</small></span></button>`; };
+  unitSheet.innerHTML = `<div class="grab"><h2>unit 고르기</h2><button class="pill" data-act="unitshut">닫기</button></div><div class="rows">${row(0, WORDS.joyo, '')}${Object.keys(UNITS).map(u => row(+u, UNITS[u], `<i>${u}</i>`)).join('')}</div>`;
+  unitSheet.showModal();
+}
 
 /* ── 소리 ── */
 let voice = null;
@@ -137,8 +168,8 @@ function deal() {
   if (level === 'ilm') return;
   const last = deck[0];
   dealt = today();
-  deck = shuffle(pool());
-  if (deck.length > 1 && deck[0] === last) deck.push(deck.shift());
+  deck = mixUp(pool());
+  if (deck.length > 1 && deck[0] === last) putBack(deck.shift());
   ask();
 }
 function ask() {
@@ -218,6 +249,7 @@ function answer(id) {
   if (picked) return;
   picked = id;
   const w = deck[0], b = cur(), again = b.known.has(w.id);
+  if (w.g.unit && !seen.has(w.id)) { seen.add(w.id); write('seen', [...seen]); }
   if (id === w.id) {
     const s = again ? (b.rev[w.id]?.s ?? 0) + 1 : 0;
     learn(b, w.id, s);
@@ -233,7 +265,7 @@ function answer(id) {
 }
 function next() {
   const w = deck.shift();
-  if (w && (!cur().known.has(w.id) || due(w.id))) deck.push(w);
+  if (w && (!cur().known.has(w.id) || due(w.id))) putBack(w);
   hush(); ask(); render(); scrollTo(0, 0);
 }
 
@@ -258,14 +290,15 @@ function cardView() {
       limited ? `오늘 <b>${log.ids.length}</b> / ${target(log)}` : `오늘 <b>${log.ids.length}</b>개`}<i>${goal ? `하루 ${goal}개` : '제한 없음'}</i></button>`}
       ${left ? `<span>복습 <b>${left}</b></span>` : ''}<span class="r">외움 <b>${kn}</b> / ${all.length}</span></div>
     ${limited ? `<div class="gauge"><i style="width:${Math.min(100, log.ids.length / target(log) * 100)}%"></i></div>` : ''}
-    <div class="bar">${canRead() ? `<div class="seg" role="group" aria-label="퀴즈 종류">${seg('blank', '빈칸')}${seg('read', '읽기')}</div>` : ''}<span class="gap"></span>${gradePick()}
+    ${unitPick()}<div class="bar">${canRead() ? `<div class="seg" role="group" aria-label="퀴즈 종류">${seg('blank', '빈칸')}${seg('read', '읽기')}</div>` : ''}<span class="gap"></span>${gradePick()}
     <button class="pill" data-act="onlymarks" aria-pressed="${onlyMarks}">책갈피만</button>
     <button class="pill" data-act="shuffle">${ICON.mix}셔플</button></div>`;
   if (!w) {
     const end = (h, p, b) => bar + `<div class="empty"><h2>${h}</h2><p>${p}</p>${b}</div>`;
+    if (!all.length) return end('여기에 해당하는 단어가 없습니다', '위에서 unit이나 급수를 바꿔 주세요.', '');
     if (onlyMarks && !all.some(x => marks.has(x.id))) return end('책갈피한 단어가 없습니다', '카드 오른쪽 위 책갈피를 누르면 여기에 모입니다.', '<button class="pill" data-act="onlymarks">전체 단어로 풀기</button>');
     if (limited && kn < all.length) return end('오늘 분량을 마쳤습니다', `오늘 ${log.ids.length}개를 외웠습니다. 남은 단어는 ${all.length - kn}개입니다.`, `<button class="go more" data-act="more">${goal}개 더 풀기</button>`);
-    return end(`${onlyMarks ? '책갈피한 단어를' : '이 단계의 단어를'} 모두 외웠습니다`, '복습할 날이 되면 퀴즈에 다시 나옵니다.', '<button class="pill" data-act="seeknown">외운 단어 보기</button>');
+    return end(`${onlyMarks ? '책갈피한 단어를' : unit() ? unitName(unit()) + ' 단어를' : '이 단계의 단어를'} 모두 외웠습니다`, '복습할 날이 되면 퀴즈에 다시 나옵니다.', '<button class="pill" data-act="seeknown">외운 단어 보기</button>');
   }
   const [a, b, c] = split(w), ok = picked === w.id, reading = kind() === 'read';
   const slot = picked ? `<span class="hit ${ok ? 'ok' : 'no'}">${ruby(b)}</span>`
@@ -291,14 +324,14 @@ function cardView() {
 const FILTERS = { all: ['전체', () => true], todo: ['못 외움', w => !known.has(w.id)], known: ['외운 단어', w => known.has(w.id)], marks: ['책갈피', w => marks.has(w.id)] };
 function listView() {
   return `<input class="search" id="q" type="search" placeholder="한자, 읽기, 뜻 검색" aria-label="검색" autocomplete="off">
-    <div class="chips" id="chips"></div><div id="rows"></div>`;
+    ${unitPick()}<div class="chips" id="chips"></div><div id="rows"></div>`;
 }
 function fillList() {
   $('#chips').innerHTML = gradePick() + Object.entries(FILTERS).map(([k, [n, f]]) =>
     `<button class="pill" data-act="filter" data-v="${k}" aria-pressed="${filter === k}">${n} ${words().filter(f).length}</button>`).join('');
   const q = hira(query);
   const html = JPN[level].groups.map(g => {
-    if (grade() && g.jlpt !== grade()) return '';
+    if (!inPick(g)) return '';
     const ws = g.words.filter(w => FILTERS[filter][1](w) && w.hay.includes(q));
     if (!ws.length) return '';
     return `<section class="group"><h2>${g.kanji ? `<span class="kan" lang="ja"><span>${g.kanji}</span></span>` : ''}<span>${g.hunum || g.title}<span class="meta">${readings(g)}</span></span></h2>
@@ -351,6 +384,8 @@ const ACT = {
     write('grade.' + level, all[(all.indexOf(grade()) + 1) % all.length]); hush();
     view === 'card' ? (deal(), render()) : fillList();
   },
+  units: openUnits, unitshut: () => unitSheet.close(),
+  unit(v) { unitSheet.close(); write('unit', +v); hush(); deal(); render(); scrollTo(0, 0); },
   theme() { const d = document.documentElement.dataset; d.theme = d.theme === 'dark' ? 'light' : 'dark'; write('theme', d.theme); paintTheme(); },
   ilm: (v, id) => ILM.act(v, id),
   stat: (v, id) => STAT.act(v, id),

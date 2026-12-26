@@ -48,6 +48,8 @@ function makeSTAT() {
       <section class="card stats"><h2>전체 진도</h2>
         ${row('상용한자 빈칸', known('joyo', BOOKS.blank), WORDS.joyo.length, pct(known('joyo', BOOKS.blank), WORDS.joyo.length))}
         ${row('상용한자 읽기', known('joyo', BOOKS.read), kan, pct(known('joyo', BOOKS.read), kan))}
+        ${Object.entries(UNITS).map(([u, ws]) => { const rs = ws.filter(w => w.w.includes('[')), n = (b, a) => a.filter(w => b.known.has(w.id)).length;
+          return `<div class="unit">${row(`unit${u} 빈칸`, n(BOOKS.blank, ws), ws.length, pct(n(BOOKS.blank, ws), ws.length))}${row(`unit${u} 읽기`, n(BOOKS.read, rs), rs.length, pct(n(BOOKS.read, rs), rs.length))}</div>`; }).join('')}
         ${ilm ? row('일무따 단어', ilm.w, ilm.W, pct(ilm.w, ilm.W)) + row('일무따 문장', ilm.s, ilm.S, pct(ilm.s, ilm.S)) : '<p class="meta">일무따 진도를 불러오는 중입니다.</p>'}
         ${row('생활표현', known('life', BOOKS.blank), WORDS.life.length, pct(known('life', BOOKS.blank), WORDS.life.length))}
         ${grades('exam').map(gr => { const all = WORDS.exam.filter(w => w.g.jlpt === gr).length, k = known('exam', BOOKS.blank, w => w.g.jlpt === gr); return row('시험필수 ' + gr, k, all, pct(k, all)); }).join('')}

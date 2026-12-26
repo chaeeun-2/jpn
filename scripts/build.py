@@ -46,6 +46,8 @@ def load():
                 continue
             if g.get("kanji") and not g.get("hunum"):
                 errs.append(f"{name} {head}: 뜻 · 음(hunum)이 없음")
+            if lv == "joyo" and not isinstance(g.get("unit"), int):
+                errs.append(f"{name} {head}: unit 번호가 없음")
             for w in g.get("words", []):
                 where = f"{name} {head} {plain(w.get('w', '?'))}"
                 missing = [k for k in ("w", "ko", "ex", "exko") if not w.get(k)]
