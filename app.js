@@ -282,23 +282,16 @@ const readings = g => [
 const talk = s => s.replace(/」「/g, '」<br>「');
 
 /* ── 상용한자 학습 ── 한자 한 자를 크게 보고 뜻 · 음 · 훈을 외운다.
-   하루 분량은 그날 퀴즈(빈칸 · 읽기)에 나오는 한자까지, 많아도 10자. 30단어가 4~5자쯤 된다.
+   하루 분량은 번호 순서대로 10자. 퀴즈 30단어는 4~5자쯤이라 학습이 퀴즈보다 앞서 나간다.
    han = 학습한 한자, day.han = { d: 날, ids: 오늘 학습한 한자, plan: 「더 학습」으로 더한 한자 } */
-const STUDY_MAX = 10, STUDY_MORE = 5;
+const STUDY_DAY = 10, STUDY_MORE = 5;
 let step = read('step', 'study') === 'quiz' ? 'quiz' : 'study', han = new Set(read('han', [])), hanNow = '', hanAgain = false;
 const studying = () => level === 'joyo' && step === 'study';
 function hanLog() { const r = read('day.han', null); return r?.d === today() ? { d: r.d, ids: r.ids.filter(k => han.has(k)), plan: r.plan || [] } : { d: today(), ids: [], plan: [] }; }
-/* 오늘 이 퀴즈에 나오는 단어. 진도 화면에서도 부르므로 지금 탭에 기대지 않는다 */
-function quizToday(k, ok) {
-  const b = BOOKS[k], r = read(`day.joyo.${k}`, null), on = r?.d === today() ? r : { ids: [], extra: 0 }, ids = on.ids.filter(id => b.known.has(id));
-  const left = Math.max(0, (GOAL('joyo') || 30) + (on.extra || 0) - ids.length);
-  return [...ids.map(id => BY[id]).filter(w => w && ok(w.g)), ...WORDS.joyo.filter(w => ok(w.g) && !b.known.has(w.id) && (k !== 'read' || w.w.includes('['))).slice(0, left)];
-}
-function studySet() {
-  const ok = g => level !== 'joyo' || inPick(g), all = JPN.joyo.groups.filter(ok), log = hanLog();
-  const quiz = new Set([...quizToday('blank', ok), ...quizToday('read', ok)].map(w => w.g)), last = all.findLastIndex(g => quiz.has(g));
-  const todo = all.slice(0, last + 1).filter(g => !han.has(g.kanji) && !log.plan.includes(g.kanji)).slice(0, Math.max(0, STUDY_MAX - log.ids.filter(k => !log.plan.includes(k)).length));
-  return all.filter(g => log.ids.includes(g.kanji) || log.plan.includes(g.kanji) || todo.includes(g));
+function studySet() {                                  // 진도 화면에서도 부르므로 지금 탭에 기대지 않는다
+  const all = JPN.joyo.groups.filter(g => level !== 'joyo' || inPick(g)), log = hanLog(), plan = new Set(log.plan);
+  const todo = new Set(all.filter(g => !han.has(g.kanji) && !plan.has(g.kanji)).slice(0, Math.max(0, STUDY_DAY - log.ids.filter(k => !plan.has(k)).length)));
+  return all.filter(g => log.ids.includes(g.kanji) || plan.has(g.kanji) || todo.has(g));
 }
 function learnHan(k) {
   const set = studySet(), log = hanLog(), off = han.has(k);
@@ -316,7 +309,7 @@ function studyView() {
   const set = studySet(), n = set.filter(g => han.has(g.kanji)).length, all = JPN.joyo.groups.filter(inPick), got = all.filter(g => han.has(g.kanji)).length;
   const bar = `<div class="stat"><span>오늘 <b>${n}</b> / ${set.length}자</span><span class="r">학습 <b>${got}</b> / ${all.length}</span></div>
     <div class="gauge"><i style="width:${set.length ? n / set.length * 100 : 0}%"></i></div>${unitPick()}${grade() ? `<div class="bar"><span class="gap"></span>${gradePick()}</div>` : ''}`;
-  if (n === set.length && !hanAgain) return bar + `<div class="empty"><h2>${!all.length ? '여기에 해당하는 한자가 없습니다' : n ? '오늘 학습을 마쳤습니다' : '오늘 퀴즈에 나올 한자는 이미 학습했습니다'}</h2>
+  if (n === set.length && !hanAgain) return bar + `<div class="empty"><h2>${!all.length ? '여기에 해당하는 한자가 없습니다' : n ? '오늘 학습을 마쳤습니다' : '여기 있는 한자를 모두 학습했습니다'}</h2>
     <p lang="ja" class="hanlist">${set.map(g => g.kanji).join(' ')}</p><button class="go more" data-act="step" data-v="quiz">퀴즈 풀기</button>
     ${n ? '<button class="pill" data-act="hanagain">오늘 한자 다시 보기</button>' : ''}${got < all.length ? `<button class="pill" data-act="hanmore">${Math.min(STUDY_MORE, all.length - got)}자 더 학습하기</button>` : ''}</div>`;
   const g = set.find(x => x.kanji === hanNow) || (hanAgain ? set[0] : set.find(x => !han.has(x.kanji))); hanNow = g.kanji;
