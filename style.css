@@ -38,6 +38,7 @@ nav [aria-pressed=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 3px 
 .stat button::after{content:"";position:absolute;inset:-8px -8px -4px}
 .stat button i{font-style:normal;margin-left:6px;border-bottom:1px dashed var(--sub)}
 .gauge{height:3px;border-radius:2px;background:var(--line);overflow:hidden;margin:2px 0 8px}
+.bar:has(.mode)+.gauge{margin:-8px 0 14px} .bar:has(.mode):has(.pill)+.gauge{margin-top:-4px}
 .gauge i{display:block;height:100%;background:var(--ok)}
 .bar{display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap}
 .bar .gap{flex:1}
