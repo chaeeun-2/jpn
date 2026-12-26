@@ -314,15 +314,15 @@ function markDay() {
 }
 /* 학습 화면의 카드 — 오늘 세트, unit 을 골랐으면 그 unit 전체 */
 const studySet = () => level === 'joyo' && unit() ? JPN.joyo.groups.filter(inPick) : setGroups();
-function learnHan(k) {
+function learnHan(k, fromList) {
   const set = studySet(), log = hanLog(), off = han.has(k);
   off ? han.delete(k) : han.add(k);
   log.ids = log.ids.filter(x => x !== k); if (!off) log.ids.push(k);
   write('han', [...han]); write('day.han', log);
-  const s = daySet();                                    // 세트 밖의 한자를 학습하면 오늘 분량에 더한다
-  if (!s.ks.includes(k)) { s.add = s.add.filter(x => x !== k); if (!off) s.add.push(k); write('joyo.set', s); }
+  const s = daySet();                                    // 세트 밖의 한자를 카드로 학습하면 오늘 분량에 더한다. 리스트에서 표시한 것은 더하지 않는다
+  if (!s.ks.includes(k)) { s.add = s.add.filter(x => x !== k); if (!off && !fromList) s.add.push(k); write('joyo.set', s); }
   const l = read('log', {}); (l[today()] ??= {}).han = log.ids.length; write('log', l); markDay();
-  if (off) return;
+  if (off || fromList) return;
   const i = set.findIndex(g => g.kanji === k), rest = [...set.slice(i + 1), ...set.slice(0, i)];
   hanNow = (hanAgain ? set[i + 1] : rest.find(g => !han.has(g.kanji)))?.kanji || '';
   if (!hanNow) hanAgain = false;
@@ -405,7 +405,7 @@ function fillList() {
     if (!inPick(g)) return '';
     const ws = g.words.filter(w => FILTERS[filter][1](w) && w.hay.includes(q));
     if (!ws.length) return '';
-    return `<section class="group"><h2>${g.kanji ? `<span class="kan" lang="ja"><span>${g.kanji}</span></span>` : ''}<span>${g.hunum || g.title}<span class="meta">${readings(g)}</span></span></h2>
+    return `<section class="group"><h2>${g.kanji ? `<span class="kan" lang="ja"><span>${g.kanji}</span></span>` : ''}<span>${g.hunum || g.title}<span class="meta">${readings(g)}</span></span>${level === 'joyo' ? `<button class="know" data-act="hanlist" data-id="${g.kanji}" aria-pressed="${han.has(g.kanji)}" aria-label="한자 ${g.kanji} 외움">외움</button>` : ''}</h2>
       ${ws.map(w => {
         const [a, b, c] = split(w), op = opened.has(w.id);
         return `<div class="item"><div class="line">
@@ -457,6 +457,7 @@ const ACT = {
   },
   step(v) { step = v; write('step', v); hanAgain = lateOn = false; hush(); if (v !== 'study') deal(); render(); scrollTo(0, 0); },
   han(v, id) { hush(); learnHan(id); render(); },
+  hanlist(v, id) { learnHan(id, true); fillList(); },    // 리스트에서 한자의 외움을 켜고 끈다
   hanmove(v) { const s = studySet(), i = s.findIndex(g => g.kanji === hanNow); hanNow = s[(i + +v + s.length) % s.length].kanji; hush(); render(); },
   hanagain() { hanAgain = true; hanNow = ''; render(); },
   hanmore() {
