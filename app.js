@@ -17,6 +17,8 @@ const ICON = {
 
 /* ── 자료 ── */
 const LEVELS = Object.keys(JPN);
+const HIDDEN = ['exam'];                               // 화면에서 잠시 숨긴 단계. 되살리려면 여기서 빼면 된다(기록은 그대로 남는다)
+const shown = l => !HIDDEN.includes(l);
 const WORDS = {}, BY = {};
 for (const lv of LEVELS) {
   WORDS[lv] = [];
@@ -62,7 +64,7 @@ const marks = new Set(read('marks', []));
 const flip = (set, key, id) => { set.has(id) ? set.delete(id) : set.add(id); write(key, [...set]); };
 
 /* 일무따는 단어 퀴즈가 아니라 듣기 탭이라 ilm.js 가 맡는다 */
-let level = read('level', LEVELS[0]); if (!JPN[level] && level !== 'ilm') level = LEVELS[0];
+let level = read('level', LEVELS[0]); if ((!JPN[level] || !shown(level)) && level !== 'ilm') level = LEVELS[0];
 let view = read('view', 'card') === 'list' ? 'list' : 'card';
 let onlyMarks = false, filter = 'all', query = '';
 let deck = [], opts = [], picked = null, dealt = 0;
@@ -484,7 +486,7 @@ function fillList() {
 
 /* ── 그리기 · 누르기 ── */
 function render() {
-  $('#levels').innerHTML = ['joyo', 'ilm', 'life', 'exam'].map(l => {
+  $('#levels').innerHTML = ['joyo', 'ilm', 'life', 'exam'].filter(shown).map(l => {
     const on = l === level && view !== 'stat';
     return l === 'ilm' ? `<button data-act="menu" id="ilmtab" aria-haspopup="true" aria-expanded="${!$('#ilmmenu').hidden}" aria-controls="ilmmenu" aria-pressed="${on}">일무따<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg></button>`
       : `<button data-act="level" data-v="${l}" aria-pressed="${on}">${JPN[l].name}</button>`;

@@ -79,9 +79,9 @@ function makeSTAT() {
   }
 
   function draw() {
-    const log = read('log', {}), d = log[today()] || {}, n = streak(log), late = todayDue().length + hanDue().length + LEVELS.filter(l => l !== 'joyo').reduce((s, l) => s + Object.values(BOOKS).reduce((t, b) => t + WORDS[l].filter(w => b.known.has(w.id) && b.rev[w.id]?.d <= today()).length, 0), 0);
+    const log = read('log', {}), d = log[today()] || {}, n = streak(log), late = todayDue().length + hanDue().length + LEVELS.filter(l => l !== 'joyo' && shown(l)).reduce((s, l) => s + Object.values(BOOKS).reduce((t, b) => t + WORDS[l].filter(w => b.known.has(w.id) && b.rev[w.id]?.d <= today()).length, 0), 0);
     const ilm = ILM.progress(), known = (l, b, f = () => true) => WORDS[l].filter(w => f(w) && b.known.has(w.id)).length;
-    const extra = ['life', 'exam'].map(l => [JPN[l].name, sum(d, l, l + 'R')]).concat([['일무따 퀴즈', d.ilm || 0], ['복습', d.rev || 0], ['들은 문장', d.heard || 0]]);
+    const extra = ['life', 'exam'].filter(shown).map(l => [JPN[l].name, sum(d, l, l + 'R')]).concat([['일무따 퀴즈', d.ilm || 0], ['복습', d.rev || 0], ['들은 문장', d.heard || 0]]);
     $('#main').innerHTML = `<section class="card stats"><h2>오늘 <span>${n ? `${n}일째 이어서` : ''}</span></h2>
         ${goal('상용한자 학습', hanLog().ids.length, GOAL.han)}${goal('상용한자 빈칸', didToday('blank'), GOAL.word)}${goal('상용한자 읽기', didToday('read'), GOAL.word)}${goal('일무따 외움', d.ilmk || 0, DAILY)}
         <div class="tiles">${extra.map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
@@ -90,7 +90,7 @@ function makeSTAT() {
       <section class="card stats">${fold('joyo', '상용한자 진도', `unit ${UNIT_ALL}개`, () => rings('unit', joyoCells(), ['빈칸', '읽기'], selU, i => `unit${i}`))}</section>
       <section class="card stats">${fold('ilm', '일무따 진도', '60과', () => ilm ? rings('lesson', ilm.lessons, ['단어', '문장'], selL, i => `${i}과`) + '<p class="meta">퀴즈에서 한 번에 맞혔거나 「외움」을 누른 것을 셉니다.</p>' : '<p class="meta">일무따 진도를 불러오는 중입니다.</p>')}</section>
       <section class="card stats">${fold('etc', '그 밖의 진도', '', () => `${row('생활표현', known('life', BOOKS.blank), WORDS.life.length, pct(known('life', BOOKS.blank), WORDS.life.length))}
-        ${grades('exam').map(gr => { const all = WORDS.exam.filter(w => w.g.jlpt === gr).length, k = known('exam', BOOKS.blank, w => w.g.jlpt === gr); return row('시험필수 ' + gr, k, all, pct(k, all)); }).join('')}`)}</section>`;
+        ${(shown('exam') ? grades('exam') : []).map(gr => { const all = WORDS.exam.filter(w => w.g.jlpt === gr).length, k = known('exam', BOOKS.blank, w => w.g.jlpt === gr); return row('시험필수 ' + gr, k, all, pct(k, all)); }).join('')}`)}</section>`;
     place();
   }
   return { draw, act(v, id) { if (v === 'move') { back = Math.max(0, back + +id); sel = 0; } else if (v === 'fold') flip(shut, 'fold', id); else if (v === 'unit') selU = +id; else if (v === 'lesson') selL = +id; else sel = sel === +id ? 0 : +id; const y = scrollY; draw(); scrollTo(0, y); }, enter() { back = sel = 0; selU = selL = 0; } };

@@ -4,6 +4,7 @@
 
 - 주소: https://chaeeun-2.github.io/jpn/
 - 단계: 상용한자(`data/joyo.json`) · 생활표현(`data/life.json`) · 시험필수(`data/exam.json`)
+- 시험필수는 지금 탭과 진도 화면에서 숨겨 두었다(12-26). 되살리려면 `app.js` 의 `HIDDEN` 에서 `'exam'` 을 뺀다. 자료와 외움 기록은 그대로 있다.
 - 외움 · 책갈피 기록은 기기의 브라우저에만 저장된다. 기기끼리 이어지지 않는다.
 
 ## 자료 추가
