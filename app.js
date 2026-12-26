@@ -17,8 +17,9 @@ const ICON = {
 
 /* ── 자료 ── */
 const LEVELS = Object.keys(JPN);
-const HIDDEN = ['exam'];                               // 화면에서 잠시 숨긴 단계. 되살리려면 여기서 빼면 된다(기록은 그대로 남는다)
-const shown = l => !HIDDEN.includes(l);
+/* 기초모드에서는 시험필수를 탭과 진도 화면에서 숨긴다. 진도 화면 맨 아래 단추로 바꾼다. 숨겨도 기록은 그대로 남는다 */
+let examMode = false;
+const shown = l => l !== 'exam' || examMode;
 const WORDS = {}, BY = {};
 for (const lv of LEVELS) {
   WORDS[lv] = [];
@@ -64,6 +65,7 @@ const marks = new Set(read('marks', []));
 const flip = (set, key, id) => { set.has(id) ? set.delete(id) : set.add(id); write(key, [...set]); };
 
 /* 일무따는 단어 퀴즈가 아니라 듣기 탭이라 ilm.js 가 맡는다 */
+examMode = !!read('exammode', false);
 let level = read('level', LEVELS[0]); if ((!JPN[level] || !shown(level)) && level !== 'ilm') level = LEVELS[0];
 let view = read('view', 'card') === 'list' ? 'list' : 'card';
 let onlyMarks = false, filter = 'all', query = '';
@@ -546,6 +548,11 @@ const ACT = {
   theme() { const d = document.documentElement.dataset; d.theme = d.theme === 'dark' ? 'light' : 'dark'; write('theme', d.theme); paintTheme(); },
   ilm: (v, id) => ILM.act(v, id),
   stat: (v, id) => STAT.act(v, id),
+  exammode() {
+    examMode = !examMode; write('exammode', examMode);
+    if (!shown(level)) { level = LEVELS[0]; write('level', level); query = ''; deal(); }
+    const y = scrollY; render(); scrollTo(0, y); toast(examMode ? '시험모드입니다. 시험필수가 나옵니다' : '기초모드입니다. 시험필수를 숨겼습니다');
+  },
   menu() { $('#ilmmenu').hidden ? openMenu() : shutMenu(); },
   enter(k) {                                          // 상자에서 고르면 그 화면으로. 퀴즈는 카드 뷰에만 있다
     shutMenu();
