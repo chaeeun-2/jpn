@@ -8,8 +8,12 @@ function makeSTAT() {
   const dateOf = d => new Date(d * 864e5), name = d => { const t = dateOf(d); return `${t.getUTCMonth() + 1}월 ${t.getUTCDate()}일 ${'일월화수목금토'[t.getUTCDay()]}요일`; };
   const solved = d => LEVELS.reduce((n, l) => n + sum(d, l, l + 'R'), sum(d, 'han', 'ilmk', 'ilm', 'rev'));
   const both = d => !!d.joyoAll && (d.ilmk || 0) >= DAILY;     // 상용한자 학습 · 빈칸 · 읽기와 일무따 외움을 모두 채운 날
-  const gauge = (n, all) => `<div class="gauge"><i style="width:${all ? Math.min(100, n / all * 100) : 0}%"></i></div>`;
+  const gauge = (n, all, cls = '') => `<div class="gauge ${cls}"><i style="width:${all ? Math.min(100, n / all * 100) : 0}%"></i></div>`;
   const row = (t, n, all, more = '') => `<div class="prog"><p><span>${t}</span><span><b>${n.toLocaleString()}</b>${all ? ` / ${all.toLocaleString()}` : '개'}${more}</span></p>${all ? gauge(n, all) : ''}</div>`;
+  /* 「오늘」의 목표 막대 — 절반 미만은 노랑, 목표까지는 초록, 목표를 넘기면 무지개. 숫자는 세트와 상관없이 오늘 실제로 한 것만 센다 */
+  const GOAL = { han: 10, word: 100 };
+  const goal = (t, n, all) => `<div class="prog"><p><span>${t}</span><span><b>${n}</b> / ${all}</span></p>${gauge(n, all, n > all ? 'over' : n < all / 2 ? 'low' : '')}</div>`;
+  const didToday = k => { const r = read('day.joyo.' + k, null); return r?.d === today() ? r.ids.filter(id => BOOKS[k].known.has(id)).length : 0; };
   const pct = (n, all) => all ? `<em>${n && n / all < .01 ? '1% 미만' : Math.floor(n / all * 100) + '%'}</em>` : '';
 
   function streak(log) {                                  // 오늘 아직 안 했으면 어제까지 이어진 날
@@ -60,7 +64,7 @@ function makeSTAT() {
     const ilm = ILM.progress(), known = (l, b, f = () => true) => WORDS[l].filter(w => f(w) && b.known.has(w.id)).length;
     const extra = ['life', 'exam'].map(l => [JPN[l].name, sum(d, l, l + 'R')]).concat([['일무따 퀴즈', d.ilm || 0], ['복습', d.rev || 0], ['들은 문장', d.heard || 0]]);
     $('#main').innerHTML = `<section class="card stats"><h2>오늘 <span>${n ? `${n}일째 이어서` : ''}</span></h2>
-        ${row('상용한자 학습', setGroups().filter(x => han.has(x.kanji)).length, setGroups().length)}${[['blank', '빈칸'], ['read', '읽기']].map(([k, t]) => { const w = setWords(k); return row('상용한자 ' + t, w.filter(x => BOOKS[k].known.has(x.id)).length, w.length); }).join('')}${row('일무따 외움', d.ilmk || 0, DAILY)}
+        ${goal('상용한자 학습', hanLog().ids.length, GOAL.han)}${goal('상용한자 빈칸', didToday('blank'), GOAL.word)}${goal('상용한자 읽기', didToday('read'), GOAL.word)}${goal('일무따 외움', d.ilmk || 0, DAILY)}
         <div class="tiles">${extra.map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
         ${late ? `<p class="meta">오늘 복습할 것이 ${late}개 있습니다.</p>` : ''}</section>
       <section class="card stats"><h2>데일리 트래커</h2>${calendar(log)}</section>
