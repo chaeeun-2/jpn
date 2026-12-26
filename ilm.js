@@ -232,9 +232,8 @@ function makeILM() {
       : q.type === 'mean' ? `<div class="row"><p class="sent" lang="ja">${ruby(it.j)}</p>${snd(it)}</div>`
       : q.type === 'word' ? `<p class="say">${Q.clean(it.m)}</p>`
       : `<div class="ear"><button class="bigplay" data-act="ilm" data-v="one" data-id="${it.id}" aria-label="소리 듣기">${ICON.sound}</button></div>`;
-    const tail = !picked ? '' : `<p class="note ${ok ? 'ok' : ''}" role="status">${ok ? '정답' : '오답. 이 문제는 뒤에서 다시 나옵니다.'}</p>
-      ${q.type === 'mean' ? '' : q.type === 'blank' ? `<div class="answer"><div><span class="w" lang="ja">${ruby(w.j)}</span><div class="meta">${Q.clean(w.m)}</div></div></div>`
-        : `<div class="answer"><div><span class="w" lang="ja">${ruby(it.j)}</span><div class="meta">${Q.clean(it.m)}</div></div>${snd(it)}</div>`}`;
+    const tail = !picked ? '' : q.type === 'mean' ? '' : q.type === 'blank' ? `<div class="answer"><div><span class="w" lang="ja">${ruby(w.j)}</span><div class="meta">${Q.clean(w.m)}</div></div></div>`
+        : `<div class="answer"><div><span class="w" lang="ja">${ruby(it.j)}</span><div class="meta">${Q.clean(it.m)}</div></div>${snd(it)}</div>`;
     return bar + `<section class="card quiz"><div class="top"><span class="ask"><small>${ASK[q.type]}${RANGE[range] ? ` · ${it.l.no}과` : ''}</small> ${q.again && !picked ? '<span class="tag">다시</span>' : ''}</span>${mk(it)}</div>${body}${tail}</section>
       <div class="opts ${q.long ? 'long' : ''} ${q.opts[0].ko ? 'ko' : ''}">${q.opts.map(o => `<button data-act="ilm" data-v="choose" data-id="${o.id}" ${picked ? 'disabled' : ''} class="${picked ? (o.id === key ? 'right' : o.id === picked ? 'wrong' : '') : ''}">
         <span ${o.ja ? 'lang="ja"' : ''}>${o.ja ? ruby(o.ja) : o.ko}</span>${picked ? `<small ${o.ja ? '' : 'lang="ja"'}>${o.ja ? o.sub : plain(o.sub)}</small>` : ''}</button>`).join('')}</div>

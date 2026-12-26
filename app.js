@@ -65,7 +65,7 @@ const flip = (set, key, id) => { set.has(id) ? set.delete(id) : set.add(id); wri
 let level = read('level', LEVELS[0]); if (!JPN[level] && level !== 'ilm') level = LEVELS[0];
 let view = read('view', 'card') === 'list' ? 'list' : 'card';
 let onlyMarks = false, filter = 'all', query = '';
-let deck = [], opts = [], picked = null, note = '', dealt = 0;
+let deck = [], opts = [], picked = null, dealt = 0;
 const opened = new Set();
 
 /* 급수(N3 · N2 · N1)가 섞인 단계에서만 급수를 고른다 */
@@ -195,7 +195,7 @@ function deal() {
   ask();
 }
 function ask() {
-  picked = null; opts = []; note = '';
+  picked = null; opts = [];
   const w = deck[0]; if (!w) return;
   opts = kind() === 'read' ? readOpts(w) : blankOpts(w);
 }
@@ -277,11 +277,7 @@ function answer(id) {
     learn(b, w.id, s);
     if (!again && !reviewing()) { markDay(); const log = dayLog(); if (!log.ids.includes(w.id)) { log.ids.push(w.id); track(level + b.suffix); } write(dayKey(), log); }
     else track('rev');
-    note = s >= STEPS.length ? '정답. 복습을 모두 마쳤습니다.' : again ? `정답. ${STEPS[s]}일 뒤에 다시 묻습니다.` : `정답. 외운 단어로 옮기고 ${STEPS[s]}일 뒤에 다시 묻습니다.`;
-  } else {
-    if (again) forget(b, w.id);
-    note = again ? '오답. 못 외운 단어로 돌아갔습니다.' : '오답. 이 단어는 뒤에서 다시 나옵니다.';
-  }
+  } else if (again) forget(b, w.id);
   render(); $('.go')?.focus({ preventScroll: true });
   if (window.speechSynthesis && (!pickVoice() || voice)) saySentence(w, true);   // 답을 고르면 문장 전체를 읽는다. 음성이 없는 기기에서는 조용히 넘어간다
 }
@@ -428,8 +424,7 @@ function cardView() {
     <div class="top"><span class="ask">${reading ? `<span class="big" lang="ja">${plain(w.w)}</span> <small>${w.ko}</small>` : w.ko} ${tag}</span>${markBtn(w)}</div>
     <p class="sent" lang="ja">${talk(ruby(a))}${slot}${talk(ruby(c))}</p>
     <div class="row"><p>${talk(w.exko)}</p>${soundBtn('saysent', w.id, '예문 듣기')}</div>
-    ${picked ? `<p class="note ${ok ? 'ok' : ''}" role="status">${note}</p>
-    <div class="answer">${w.g.kanji ? `<div class="kan" lang="ja"><span>${w.g.kanji}</span></div>` : ''}
+    ${picked ? `<div class="answer">${w.g.kanji ? `<div class="kan" lang="ja"><span>${w.g.kanji}</span></div>` : ''}
       <div><span class="w" lang="ja">${ruby(w.w)}</span>${w.type ? ` <span class="meta ${typeCls[w.type]}">${typeName[w.type]}</span>` : ''}
       <div class="meta">${w.g.hunum || w.g.title || ''}<br>${readings(w.g)}</div></div>
       ${soundBtn('sayword', w.id, '단어 듣기')}</div>` : ''}
