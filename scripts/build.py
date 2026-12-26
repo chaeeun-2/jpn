@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LEVELS = [("joyo", "상용한자"), ("life", "생활표현"), ("exam", "시험필수")]
-APP = ["index.html", "style.css", "app.js"]
+APP = ["index.html", "style.css", "app.js", "ilm.js", "ilmutta/book.json"]
 RUBY = re.compile(r"\[([^\[\]|{}]+)\|([ぁ-ゖー]+)\]")
 KANJI = re.compile(r"[\u3400-\u9fff々]")
 TYPES = {"음", "훈", "예외", ""}
@@ -93,6 +93,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  if (r.url.includes('.m4a')) return;                    // 일무따 소리는 ilm.js 가 따로 보관한다
   e.respondWith(fetch(r, { cache: 'no-cache' }).then(res => {
     if (res.ok) { const c = res.clone(); e.waitUntil(caches.open(V).then(k => k.put(r, c))); }
     return res;

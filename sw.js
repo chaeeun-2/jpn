@@ -1,6 +1,6 @@
 /* 자동 생성 — scripts/build.py. 직접 고치지 말 것. */
-const V = 'jpn-47152b67d4f2';
-const SHELL = ["./", "./index.html", "./style.css", "./app.js", "./words.js", "./manifest.webmanifest", "./icons/icon-180.png"];
+const V = 'jpn-f2a6d667cc6a';
+const SHELL = ["./", "./index.html", "./style.css", "./app.js", "./ilm.js", "./ilmutta/book.json", "./words.js", "./manifest.webmanifest", "./icons/icon-180.png"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V)
     .then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' }))))
@@ -16,6 +16,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  if (r.url.includes('.m4a')) return;                    // 일무따 소리는 ilm.js 가 따로 보관한다
   e.respondWith(fetch(r, { cache: 'no-cache' }).then(res => {
     if (res.ok) { const c = res.clone(); e.waitUntil(caches.open(V).then(k => k.put(r, c))); }
     return res;

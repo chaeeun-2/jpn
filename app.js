@@ -59,7 +59,8 @@ const due = id => cur().known.has(id) && cur().rev[id]?.d <= today();
 const marks = new Set(read('marks', []));
 const flip = (set, key, id) => { set.has(id) ? set.delete(id) : set.add(id); write(key, [...set]); };
 
-let level = read('level', LEVELS[0]); if (!JPN[level]) level = LEVELS[0];
+/* 일무따는 단어 퀴즈가 아니라 듣기 탭이라 ilm.js 가 맡는다 */
+let level = read('level', LEVELS[0]); if (!JPN[level] && level !== 'ilm') level = LEVELS[0];
 let view = read('view', 'card') === 'list' ? 'list' : 'card';
 let onlyMarks = false, filter = 'all', query = '';
 let deck = [], opts = [], picked = null, note = '', dealt = 0;
@@ -130,6 +131,7 @@ function pool() {
   return [...fresh, ...all.filter(w => due(w.id))];
 }
 function deal() {
+  if (level === 'ilm') return;
   const last = deck[0];
   dealt = today();
   deck = shuffle(pool());
@@ -309,8 +311,9 @@ function fillList() {
 
 /* ── 그리기 · 누르기 ── */
 function render() {
-  $('#levels').innerHTML = LEVELS.map(l => `<button data-act="level" data-v="${l}" aria-pressed="${l === level}">${JPN[l].name}</button>`).join('');
+  $('#levels').innerHTML = [...LEVELS, 'ilm'].map(l => `<button data-act="level" data-v="${l}" aria-pressed="${l === level}">${JPN[l]?.name || '일무따'}</button>`).join('');
   document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view));
+  if (level === 'ilm') return ILM.draw();
   $('#main').innerHTML = view === 'card' ? cardView() : listView();
   if (view === 'list') { $('#q').value = query; fillList(); }
 }
@@ -330,10 +333,11 @@ const ACT = {
     view === 'card' ? (deal(), render()) : fillList();
   },
   theme() { const d = document.documentElement.dataset; d.theme = d.theme === 'dark' ? 'light' : 'dark'; write('theme', d.theme); paintTheme(); },
-  level(v) { level = v; write('level', v); query = ''; hush(); deal(); render(); scrollTo(0, 0); },
+  ilm: (v, id) => ILM.act(v, id),
+  level(v) { if (v === level) return; ILM.stop(); ILM.enter(); level = v; write('level', v); query = ''; hush(); deal(); render(); scrollTo(0, 0); },
   view(v) {
     if (v === view) return;
-    view = v; write('view', v); hush();
+    view = v; write('view', v); hush(); ILM.toView(v);
     if (v === 'card') deal();                          // 리스트에서 바꾼 외움 · 책갈피를 반영
     render(); scrollTo(0, 0);
   },
@@ -360,13 +364,14 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if (b && !b.disabled) ACT[b.dataset.act](b.dataset.v, b.dataset.id);
 });
-document.addEventListener('input', e => { if (e.target.id === 'q') { query = e.target.value; fillList(); } });
+document.addEventListener('input', e => { if (e.target.id === 'q') { if (level === 'ilm') return ILM.search(e.target.value); query = e.target.value; fillList(); } });
 
 /* 앱을 켜 둔 채 날이 바뀌면 새 하루 분량과 복습을 편다 */
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && dealt !== today() && view === 'card') { deal(); render(); }
+  if (!document.hidden && level !== 'ilm' && dealt !== today() && view === 'card') { deal(); render(); }
 });
 
+const ILM = makeILM();
 deal(); render(); paintTheme();
 /* 홈 화면 앱은 다시 열어도 새로고침되지 않는다 — 열 때마다 새 버전을 확인하고, 있으면 한 번 새로 읽는다 */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1')) {

@@ -120,3 +120,23 @@ rt{font-size:11px;color:var(--sub);font-weight:400;user-select:none;-webkit-user
 #toast{position:fixed;z-index:3;left:16px;right:16px;top:calc(8px + env(safe-area-inset-top));margin:auto;width:fit-content;max-width:calc(100% - 32px);
   background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
+
+/* 일무따 */
+.lesson{flex:1;min-width:0;max-width:100%;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:16px;text-overflow:ellipsis}
+.bar.tight{margin:8px 0 0}
+.pat{display:flex;gap:12px;align-items:baseline;justify-content:space-between;padding:6px 10px;margin:2px 0 6px;border-radius:8px;background:var(--bg);font-size:14px;color:var(--sub)}
+.pat b{color:var(--ink);line-height:1.9} .pat span{text-align:right}
+.card.ilm .sent{min-height:108px}
+.card.ilm .row{min-height:48px} .card.ilm .row p{font-size:16px}
+.veil{padding:8px 14px;border:1px dashed var(--sub);border-radius:10px;font-size:14px;color:var(--sub)}
+.deck{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.deck .icon{width:52px;height:52px;color:var(--ink)} .deck .icon svg{width:26px;height:26px}
+.deck [aria-pressed=true].icon{background:var(--ink);color:var(--bg)}
+.deck .big{width:72px;height:72px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+.deck .big svg{width:32px;height:32px}
+.deck .know{min-width:52px;min-height:40px;border:1px solid var(--line);border-radius:20px;font-size:13px;color:var(--sub)}
+.deck .know[aria-pressed=true]{border-color:var(--ok);color:var(--ok-text);font-weight:700}
+.group.ilm{contain-intrinsic-size:auto 420px} .group.ilm h2{padding:10px 14px;font-size:16px;line-height:1.7}
+.item .who{display:block;font-size:12px;color:var(--sub)}
+.item.now{background:var(--press)}
+p.more{text-align:center;padding:14px}
