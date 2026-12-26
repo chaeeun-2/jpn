@@ -160,7 +160,7 @@ rt{font-size:11px;color:var(--sub);font-weight:400;user-select:none;-webkit-user
 p.more{text-align:center;padding:14px}
 
 /* 진도 */
-.today b{color:var(--ink)}
+.today b{color:var(--ink)} .today+.today{margin-left:8px}
 .stats{margin-bottom:12px;padding:14px 16px 16px}
 .stats h2{font-size:17px;display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px} .stats h2 span{font-size:13px;font-weight:400;color:var(--sub)}
 .prog{padding:6px 0} .prog p{display:flex;justify-content:space-between;font-size:14px;color:var(--sub)} .prog p>:first-child{color:var(--ink)} .prog b{color:var(--ink);font-size:16px}
@@ -188,12 +188,13 @@ p.more{text-align:center;padding:14px}
 .bubble::after{content:"";position:absolute;left:var(--at);bottom:-6px;width:10px;height:10px;margin-left:-5px;background:inherit;border:solid var(--line);border-width:0 1px 1px 0;transform:rotate(45deg)}
 .key{display:flex;align-items:center;gap:5px} .key i{width:12px;height:12px;border-radius:3px} .key i:not(:first-child){margin-left:7px}
 
-/* 일무따 탭의 고르기 상자 */
-#ilmtab{display:flex;align-items:center;justify-content:center;gap:2px} #ilmtab svg{width:14px;height:14px;transition:transform .15s} #ilmtab[aria-expanded=true] svg{transform:rotate(180deg)}
+/* 상용한자 · 일무따 탭의 고르기 상자 */
+.droptab{display:flex;align-items:center;justify-content:center;gap:2px} .droptab svg{width:14px;height:14px;transition:transform .15s} .droptab[aria-expanded=true] svg{transform:rotate(180deg)}
 #ilmmenu{position:absolute;z-index:3;width:168px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 28px rgb(10 18 24/.2)}
 #ilmmenu button{width:100%;min-height:44px;padding:0 12px;border-radius:9px;display:flex;align-items:center;justify-content:space-between;font-size:16px;text-align:left}
 #ilmmenu button:active,#ilmmenu [aria-current]{background:var(--press)} #ilmmenu [aria-current]{font-weight:700} #ilmmenu svg{width:18px;height:18px}
-#ilmmenu button:last-child{position:relative;margin-top:9px} #ilmmenu button:last-child::before{content:"";position:absolute;inset:-5px 6px auto;border-top:1px solid var(--line)}
+#ilmmenu[data-of=ilm] button:last-child{position:relative;margin-top:9px} #ilmmenu[data-of=ilm] button:last-child::before{content:"";position:absolute;inset:-5px 6px auto;border-top:1px solid var(--line)}
+#ilmmenu small{margin-left:4px;font-size:13px;color:var(--sub);font-weight:400}
 .mode{font-size:17px;line-height:32px}
 [data-theme=dark] .cal .l2::before,[data-theme=dark] .key .l2{opacity:.35!important} [data-theme=dark] .cal .l3::before,[data-theme=dark] .key .l3{opacity:.55!important}
 .ringsum{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:14px;color:var(--sub);margin-bottom:10px} .ringsum b{color:var(--ink);font-size:16px} .ringsum em{font-style:normal;margin-left:6px}

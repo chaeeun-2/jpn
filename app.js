@@ -105,7 +105,7 @@ function putBack(w) { const i = deck.findLastIndex(x => block(x) === block(w)); 
 /* unit 고르기 창 */
 const unitName = u => u ? `unit${u}` : view === 'card' && step !== 'review' ? '오늘 분량' : '전체 unit';
 const unitSpan = u => `${UNITS[u][0].g.kanji} ~ ${UNITS[u].at(-1).g.kanji}`;
-const unitPick = () => level !== 'joyo' ? '' : `<div class="bar units">${view === 'card' ? `<div class="seg" role="group" aria-label="학습 · 퀴즈 · 복습">${[['study', '학습'], ['quiz', '퀴즈'], ['review', `복습${(n => n ? ` ${n}` : '')(todayDue().length + hanDue().length)}`]].map(([k, n]) => `<button data-act="step" data-v="${k}" aria-pressed="${step === k}">${n}</button>`).join('')}</div>` : ''}<button class="lesson" data-act="units" aria-haspopup="dialog" aria-label="unit 고르기, 지금 ${unitName(unit())}"><b>${unitName(unit())}</b><span lang="ja">${unit() ? unitSpan(unit()) : ''}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg></button></div>`;
+const unitPick = () => level !== 'joyo' ? '' : `<div class="bar units"><button class="lesson" data-act="units" aria-haspopup="dialog" aria-label="unit 고르기, 지금 ${unitName(unit())}"><b>${unitName(unit())}</b><span lang="ja">${unit() ? unitSpan(unit()) : ''}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg></button></div>`;
 const unitSheet = document.createElement('dialog'); unitSheet.className = 'sheet'; unitSheet.setAttribute('aria-label', 'unit 고르기'); document.body.append(unitSheet);
 unitSheet.addEventListener('click', e => { if (e.target === unitSheet) unitSheet.close(); });
 function openUnits() {
@@ -178,7 +178,7 @@ const planDue = () => { const due = allDue(), on = new Set(revPlan(due).plan); r
 const todayDue = () => planDue().filter(x => inUnit(x.w));
 const backlog = () => allDue().length - planDue().length;   // 오늘 몫에 들지 않아 밀린 단어
 const dueIn = k => todayDue().filter(x => x.k === k).length;
-let lateOn = false;                                    // 지난 학습에서 못 푼 단어를 푸는 중
+let lateOn = false, lateAll = 0;                                    // 지난 학습에서 못 푼 단어를 푸는 중
 const dayKey = () => `day.${level}.${kind()}`;
 function dayLog() {
   const r = read(dayKey(), null);
@@ -194,7 +194,7 @@ function deal() {
   if (level === 'ilm') return;
   const last = deck[0];
   dealt = today(); hanDeck = shuffle(hanDue()); hanOpen = false;
-  deck = mixUp(pool());
+  deck = mixUp(pool()); if (lateOn) lateAll = deck.length;
   if (deck.length > 1 && deck[0] === last) putBack(deck.shift());
   ask();
 }
@@ -381,6 +381,11 @@ function yomi(g) {
   const line = (k, name, cls) => g[k]?.length ? `<div class="yomi"><span class="${cls}">${name}</span><p lang="ja">${g[k].map(x => `<span>${x.replace(/\((.*?)\)/g, '<i>$1</i>')}</span>`).join('')}</p><button class="icon" data-act="sayhan" data-v="${k}" data-id="${g.kanji}" aria-label="${name} 듣기">${ICON.sound}</button></div>` : '';
   return line('on', '음독', 't-on') + line('kun', '훈독', 't-kun');
 }
+/* 상용한자 화면의 맨 위 — 제목 · 오늘 한 것 · 진행바. 학습 · 퀴즈 · 복습이 모두 같은 모양이다 */
+const STEP = { study: '학습', quiz: '퀴즈', review: '복습' };
+const topBar = (label, n, all, unitWord, side) => `<div class="bar"><h2 class="mode">${STEP[step]}</h2><span class="gap"></span><span class="meta today">${label} <b>${n}</b> / ${all}${unitWord}</span><span class="meta today">${side}</span></div>
+    <div class="gauge"><i style="width:${all ? n / all * 100 : 0}%"></i></div>${unitPick()}`;
+const hanPassed = () => { const l = read('day.hanrev', null); return l?.d === today() ? l.ids : []; };   // 오늘 복습에서 통과한 한자
 /* 복습 칸의 빈칸 · 읽기 · 한자 고르기 */
 const revSeg = () => `<div class="seg" role="group" aria-label="복습 종류">${[['han', '한자', hanDue().length], ['blank', '빈칸', dueIn('blank')], ['read', '읽기', dueIn('read')]].map(([k, n, c]) =>
   `<button data-act="mode" data-v="${k}" aria-pressed="${k === (hanMode ? 'han' : kind())}">${n} ${c}</button>`).join('')}</div>`;
@@ -393,15 +398,14 @@ function revEnd() {
     || '<button class="pill" data-act="step" data-v="quiz">퀴즈로 가기</button>';
 }
 function hanReview() {
-  const g = hanDeck[0], bar = `<div class="stat"><span>남은 한자 복습 <b>${hanDeck.length}</b>자</span><span class="r">학습 <b>${han.size}</b> / ${JPN.joyo.groups.length}</span></div>${unitPick()}<div class="bar">${revSeg()}</div>`;
+  const g = hanDeck[0], done = JPN.joyo.groups.filter(x => inUnit({ g: x }) && hanPassed().includes(x.kanji) && !hanDeck.includes(x)).length, bar = `${topBar('오늘', done, done + hanDeck.length, '자', `학습 <b>${han.size}</b> / ${JPN.joyo.groups.length}`)}<div class="bar">${revSeg()}</div>`;
   if (!g) return bar + `<div class="empty"><h2>지금 복습할 한자가 없습니다</h2><p>학습한 한자는 3일, 7일, 30일 뒤에 여기에 나옵니다.</p>${revEnd()}</div>`;
   return bar + `<section class="card study"><div class="hanja" lang="ja">${g.kanji}</div>${hanOpen ? `<h2>${g.hunum}</h2>${yomi(g)}` : '<button class="veil hanveil" data-act="hanopen">뜻과 읽기 보기</button>'}</section>
     ${hanOpen ? '<div class="deck two"><button class="know hango" data-act="hancheck" data-v="0">몰랐음</button><button class="know hango" data-act="hancheck" data-v="1">알고 있음</button></div>' : ''}`;
 }
 function studyView() {
   const set = studySet(), n = set.filter(g => han.has(g.kanji)).length, all = JPN.joyo.groups, free = unit(), got = all.filter(g => han.has(g.kanji)).length;
-  const bar = `<div class="stat"><span>${free ? unitName(free) : '오늘'} <b>${n}</b> / ${set.length}자</span><span class="r">학습 <b>${got}</b> / ${all.length}</span></div>
-    <div class="gauge"><i style="width:${set.length ? n / set.length * 100 : 0}%"></i></div>${unitPick()}${free && grade() ? `<div class="bar"><span class="gap"></span>${gradePick()}</div>` : ''}`;
+  const bar = `${topBar(free ? unitName(free) : '오늘', n, set.length, '자', `학습 <b>${got}</b> / ${all.length}`)}${free && grade() ? `<div class="bar"><span class="gap"></span>${gradePick()}</div>` : ''}`;
   if (n === set.length && !hanAgain) return bar + `<div class="empty"><h2>${!set.length ? free ? '여기에 해당하는 한자가 없습니다' : '한자를 모두 학습했습니다' : free ? `${unitName(free)} 한자를 모두 학습했습니다` : '오늘 학습을 마쳤습니다'}</h2>
     <p lang="ja" class="hanlist">${set.map(g => g.kanji).join(' ')}</p><button class="go more" data-act="step" data-v="quiz">퀴즈 풀기</button>
     ${n ? '<button class="pill" data-act="hanagain">오늘 한자 다시 보기</button>' : ''}${!free && got < all.length ? `<button class="pill" data-act="hanmore">${Math.min(STUDY_MORE, all.length - got)}자 더 학습하기</button>` : ''}</div>`;
@@ -419,10 +423,15 @@ function cardView() {
   const all = quizWords(), w = deck[0], kn = all.filter(x => cur().known.has(x.id)).length;
   const rv = reviewing(), left = rv ? deck.filter(x => !cur().known.has(x.id) || due(x.id)).length : level === 'joyo' ? 0 : all.filter(x => due(x.id)).length, set = bySet() ? planWords(kind()) : null, got = set ? set.filter(x => cur().known.has(x.id)).length : 0;
   const seg = (v, n) => `<button data-act="mode" data-v="${v}" aria-pressed="${mode === v}">${n}</button>`;
-  const bar = `<div class="stat"><span>${rv ? `남은 복습 <b>${left}</b>개` : `오늘 ${set ? `<b>${got}</b> / ${set.length}` : `<b>${dayLog().ids.length}</b>개`}`}</span>
-      ${left && !rv ? `<span>복습 <b>${left}</b></span>` : ''}<span class="r">외움 <b>${kn}</b> / ${all.length}</span></div>
-    ${set ? `<div class="gauge"><i style="width:${set.length ? got / set.length * 100 : 0}%"></i></div>` : ''}
-    ${unitPick()}<div class="bar">${rv ? revSeg() : canRead() ? `<div class="seg" role="group" aria-label="퀴즈 종류">${seg('blank', '빈칸')}${seg('read', '읽기')}</div>` : ''}<span class="gap"></span>${set || rv ? '' : gradePick()}
+  /* 진행바: 오늘 퀴즈 · 오늘 복습 · 지난 단어 묶음. unit 이나 책갈피로 풀 때는 그 안에서 외운 만큼 */
+  const joyoTop = () => {
+    const side = `외움 <b>${kn}</b> / ${all.length}`, some = all.filter(x => !onlyMarks || marks.has(x.id));
+    if (rv) { const mine = revPlan().plan.filter(x => x.startsWith(kind() + ' ')).map(x => BY[x.slice(kind().length + 1)]).filter(x => x && inUnit(x) && (!onlyMarks || marks.has(x.id))).length; return topBar('오늘', Math.max(0, mine - left), mine, '', side); }
+    if (set && lateOn) return topBar('지난 단어', lateAll - deck.filter(x => !cur().known.has(x.id)).length, lateAll, '', side);
+    return set ? topBar('오늘', got, set.length, '', side) : topBar(onlyMarks ? '책갈피' : unitName(unit()), some.filter(x => cur().known.has(x.id)).length, some.length, '', `오늘 <b>${dayLog().ids.length}</b>`);
+  };
+  const bar = `${level === 'joyo' ? joyoTop() : `<div class="stat"><span>오늘 <b>${dayLog().ids.length}</b>개</span>${left ? `<span>복습 <b>${left}</b></span>` : ''}<span class="r">외움 <b>${kn}</b> / ${all.length}</span></div>`}
+    <div class="bar">${rv ? revSeg() : canRead() ? `<div class="seg" role="group" aria-label="퀴즈 종류">${seg('blank', '빈칸')}${seg('read', '읽기')}</div>` : ''}<span class="gap"></span>${set || rv ? '' : gradePick()}
     <button class="pill" data-act="onlymarks" aria-pressed="${onlyMarks}">책갈피만</button>
     <button class="pill" data-act="shuffle">${ICON.mix}셔플</button></div>`;
   if (!w) {
@@ -490,7 +499,7 @@ function fillList() {
 function render() {
   $('#levels').innerHTML = ['joyo', 'ilm', 'life', 'exam'].filter(shown).map(l => {
     const on = l === level && view !== 'stat';
-    return l === 'ilm' ? `<button data-act="menu" id="ilmtab" aria-haspopup="true" aria-expanded="${!$('#ilmmenu').hidden}" aria-controls="ilmmenu" aria-pressed="${on}">일무따<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg></button>`
+    return l === 'ilm' || l === 'joyo' ? `<button data-act="menu" data-v="${l}" class="droptab" aria-haspopup="true" aria-expanded="${menuOf === l}" aria-controls="ilmmenu" aria-pressed="${on}">${l === 'ilm' ? '일무따' : JPN[l].name}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg></button>`
       : `<button data-act="level" data-v="${l}" aria-pressed="${on}">${JPN[l].name}</button>`;
   }).join('');
   document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view));
@@ -499,11 +508,15 @@ function render() {
   $('#main').innerHTML = view === 'card' ? cardView() : listView();
   if (view === 'list') { $('#q').value = query; fillList(); }
 }
-/* 「일무따」 탭을 누르면 아래로 열리는 상자 */
-function shutMenu() { $('#ilmmenu').hidden = true; $('#ilmtab')?.setAttribute('aria-expanded', 'false'); }
-function openMenu() {
-  const m = $('#ilmmenu'), t = $('#ilmtab'), here = level === 'ilm' && view !== 'stat' ? ILM.now() : '';
-  m.innerHTML = Object.entries(ILM.kinds()).map(([k, n]) => `<button data-act="enter" data-v="${k}" ${k === here ? 'aria-current="true"' : ''}>${n}${k === here ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>' : ''}</button>`).join('');
+/* 「상용한자」 · 「일무따」 탭을 누르면 아래로 열리는 상자. 두 탭이 한 상자를 같이 쓴다 */
+let menuOf = '';                                       // 지금 상자를 연 탭
+const dropTab = l => $(`.droptab[data-v=${l}]`);
+function shutMenu() { $('#ilmmenu').hidden = true; if (menuOf) dropTab(menuOf)?.setAttribute('aria-expanded', 'false'); menuOf = ''; }
+function openMenu(l) {
+  shutMenu(); menuOf = l;
+  const m = $('#ilmmenu'), t = dropTab(l), joyo = l === 'joyo', here = level !== l || view === 'stat' ? '' : joyo ? (view === 'card' ? step : '') : ILM.now(), due = joyo ? todayDue().length + hanDue().length : 0;
+  m.dataset.of = l; m.setAttribute('aria-label', `${joyo ? '상용한자' : '일무따'}에서 볼 것`);
+  m.innerHTML = Object.entries(joyo ? STEP : ILM.kinds()).map(([k, n]) => `<button data-act="${joyo ? 'step' : 'enter'}" data-v="${k}" ${k === here ? 'aria-current="true"' : ''}><span>${n}${k === 'review' && due ? ` <small>${due}</small>` : ''}</span>${k === here ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>' : ''}</button>`).join('');
   m.hidden = false; t.setAttribute('aria-expanded', 'true');
   const h = m.offsetParent.getBoundingClientRect(), r = t.getBoundingClientRect();
   m.style.left = Math.max(12, r.left - h.left + r.width / 2 - m.offsetWidth / 2) + 'px'; m.style.top = r.bottom - h.top + 6 + 'px';
@@ -523,7 +536,10 @@ const ACT = {
     write('grade.' + level, all[(all.indexOf(grade()) + 1) % all.length]); hush();
     view === 'card' ? (deal(), render()) : fillList();
   },
-  step(v) { step = v; write('step', v); hanAgain = lateOn = false; hush(); if (v !== 'study') deal(); render(); scrollTo(0, 0); },
+  step(v) {                                             // 메뉴에서 고르면 다른 탭 · 리스트 · 진도 화면에서도 그 카드로 간다
+    shutMenu(); if (level !== 'joyo') { ILM.stop(); ILM.enter(); level = 'joyo'; write('level', level); query = ''; }
+    if (view !== 'card') { if (view === 'list') ILM.toView('card'); view = 'card'; write('view', view); }
+    step = v; write('step', v); hanAgain = lateOn = false; hush(); if (v !== 'study') deal(); render(); scrollTo(0, 0); },
   han(v, id) { hush(); learnHan(id); render(); },
   hanlist(v, id) { learnHan(id, true); fillList(); },    // 리스트에서 한자의 외움을 켜고 끈다
   hanmove(v) { const s = studySet(), i = s.findIndex(g => g.kanji === hanNow); hanNow = s[(i + +v + s.length) % s.length].kanji; hush(); render(); },
@@ -538,7 +554,7 @@ const ACT = {
   hancheck(v) {                                       // 알고 있으면 다음 차례로, 몰랐으면 처음부터 — 오늘 뒤에서 다시 나온다
     const g = hanDeck.shift(), r = hanRev[g.kanji], n = +v ? r.s + 1 : -1;
     hanRev[g.kanji] = n < 0 ? { s: -1, d: today() } : n < STEPS.length ? { s: n, d: today() + STEPS[n] } : { s: n };
-    write('hanrev', hanRev); if (n < 0) hanDeck.push(g); else track('rev');
+    write('hanrev', hanRev); if (n < 0) hanDeck.push(g); else { track('rev'); write('day.hanrev', { d: today(), ids: [...new Set([...hanPassed(), g.kanji])] }); }
     hush(); hanOpen = false; render(); scrollTo(0, 0);
   },
   revmore() { const l = revPlan(); l.more += REV_DAY; write('day.review', l); deal(); if (!dueIn(kind())) ACT.mode(kind() === 'read' ? 'blank' : 'read'); else { hanMode = false; write('hanmode', false); render(); } scrollTo(0, 0); },
@@ -553,7 +569,7 @@ const ACT = {
     if (!shown(level)) { level = LEVELS[0]; write('level', level); query = ''; deal(); }
     const y = scrollY; render(); scrollTo(0, y); toast(examMode ? '시험모드입니다. 시험필수가 나옵니다' : '기초모드입니다. 시험필수를 숨겼습니다');
   },
-  menu() { $('#ilmmenu').hidden ? openMenu() : shutMenu(); },
+  menu(v) { menuOf === v ? shutMenu() : openMenu(v); },
   enter(k) {                                          // 상자에서 고르면 그 화면으로. 퀴즈는 카드 뷰에만 있다
     shutMenu();
     if (view === 'stat') view = read('view', 'card') === 'list' ? 'list' : 'card';
@@ -590,10 +606,10 @@ const ACT = {
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
-  if (!$('#ilmmenu').hidden && !e.target.closest('#ilmmenu, #ilmtab')) { shutMenu(); if (!b) return; }
+  if (!$('#ilmmenu').hidden && !e.target.closest('#ilmmenu, .droptab')) { shutMenu(); if (!b) return; }
   if (b && !b.disabled) ACT[b.dataset.act](b.dataset.v, b.dataset.id);
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#ilmmenu').hidden) { shutMenu(); $('#ilmtab').focus(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#ilmmenu').hidden) { const t = dropTab(menuOf); shutMenu(); t?.focus(); } });
 document.addEventListener('input', e => { if (e.target.id === 'q') { if (level === 'ilm') return ILM.search(e.target.value); query = e.target.value; fillList(); } });
 
 /* 앱을 켜 둔 채 날이 바뀌면 새 하루 분량과 복습을 편다 */
