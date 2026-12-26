@@ -39,7 +39,20 @@ function track(key) { const l = read('log', {}), d = l[today()] ??= {}; d[key] =
 /* 외움 기록은 퀴즈 종류마다 따로 둔다. rev = 복습 차례 { id: { s: 통과한 횟수, d: 다시 물을 날 } }, d 가 없으면 복습 끝 */
 const STEPS = [3, 7, 30], WORD_STEPS = [1, 7, 30];       // 다시 묻는 간격(일). 상용한자 단어는 맞힌 다음 날부터, 한자 카드와 다른 단계는 3일 뒤부터
 const stepsOf = id => BY[id]?.lv === 'joyo' ? WORD_STEPS : STEPS;
-const today = () => { const n = new Date(); return Math.floor((n - n.getTimezoneOffset() * 6e4) / 864e5); };
+const DAY_START = 3;                                   // 하루는 새벽 3시에 바뀐다. 그 전까지는 전날이다
+const dayAt = h => { const n = new Date(); return Math.floor((n - n.getTimezoneOffset() * 6e4 - h * 36e5) / 864e5); };
+const today = () => dayAt(DAY_START);
+/* 자정에 바뀌던 때(12-27 까지) 자정과 3시 사이에 한 것은 다음 날로 적혔다. 그 시간에 새 판을 처음 열면 전날로 한 번 옮긴다. 하루 기록은 더해서 합친다 */
+if (!read('day3h', 0)) {
+  const t = today(), next = dayAt(0);
+  if (next !== t) {
+    const l = read('log', {});
+    if (l[next]) { const to = l[t] ??= {}; for (const [k, v] of Object.entries(l[next])) to[k] = k === 'joyoAll' ? 1 : (to[k] || 0) + v; delete l[next]; write('log', l); }
+    for (const k of Object.keys(localStorage)) if (k.startsWith('jpn.day.')) { const n = k.slice(4), r = read(n, null); if (r?.d === next) write(n, { ...r, d: t }); }
+    const s = read('joyo.set', null); if (s?.done === next) write('joyo.set', { ...s, done: t });
+  }
+  write('day3h', 1);
+}
 const book = suffix => {
   const b = { suffix, known: new Set(read('known' + suffix, [])), rev: read('rev' + suffix, {}) };
   // 복습 기능이 생기기 전에 외운 단어 — 3일 뒤부터 하루 20개씩 나눠 묻는다
