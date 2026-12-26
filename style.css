@@ -122,7 +122,27 @@ rt{font-size:11px;color:var(--sub);font-weight:400;user-select:none;-webkit-user
 #toast.show{opacity:1}
 
 /* 일무따 */
-.lesson{flex:1;min-width:0;max-width:100%;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:16px;text-overflow:ellipsis}
+.lesson{flex:1;min-width:0;min-height:40px;padding:0 10px 0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14px;display:flex;align-items:center;gap:8px;text-align:left}
+.lesson:active{background:var(--press)}
+.lesson>span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis} .lesson b{flex:none}
+.lesson svg{width:18px;height:18px;flex:none;color:var(--sub)}
+.sheet{width:100%;max-width:600px;max-height:min(78dvh,680px);margin:auto auto 0;padding:0;border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;background:var(--card);color:var(--ink);overflow:hidden}
+.sheet[open]{display:flex;flex-direction:column;animation:rise .22s ease-out}
+.sheet::backdrop{background:rgb(10 18 24/.45)}
+@keyframes rise{from{transform:translateY(40px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sheet[open]{animation:none}}
+.grab{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)} .grab h2{font-size:17px}
+.sheet .rows{overflow-y:auto;overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom)}
+.sheet .rows button{width:100%;min-height:60px;padding:8px 16px;display:flex;align-items:center;gap:12px;text-align:left;border-bottom:1px solid var(--line)}
+.sheet .rows button:active{background:var(--press)} .sheet .rows button:focus-visible{outline-offset:-3px}
+.sheet .rows i{flex:none;width:36px;height:36px;display:grid;place-items:center;border:1.5px solid var(--grid);font-style:normal;font-size:15px}
+.sheet .rows span{flex:1;min-width:0} .sheet strong{display:block;font-size:16px;font-weight:600;line-height:1.45} .sheet small{display:block;font-size:13px;color:var(--sub)}
+.sheet [aria-current]{background:var(--press)} .sheet [aria-current] i{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
+.card.quiz .row .sent{color:var(--ink);font-size:30px}
+.say{font-size:24px;font-weight:700;line-height:1.5;padding:18px 0 14px}
+.ear{display:grid;place-items:center;padding:12px 0 16px}
+.bigplay{width:84px;height:84px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center} .bigplay svg{width:36px;height:36px}
+.opts.ko button{font-size:16px} .opts.long{grid-template-columns:1fr} .opts.long button{min-height:56px;text-align:left;padding:8px 14px}
 .bar.tight{margin:8px 0 0}
 .pat{display:flex;gap:12px;align-items:baseline;justify-content:space-between;padding:6px 10px;margin:2px 0 6px;border-radius:8px;background:var(--bg);font-size:14px;color:var(--sub)}
 .pat b{color:var(--ink);line-height:1.9} .pat span{text-align:right}
