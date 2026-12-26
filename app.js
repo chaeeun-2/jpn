@@ -105,9 +105,9 @@ const unitPick = () => level !== 'joyo' ? '' : `<div class="bar units">${view ==
 const unitSheet = document.createElement('dialog'); unitSheet.className = 'sheet'; unitSheet.setAttribute('aria-label', 'unit 고르기'); document.body.append(unitSheet);
 unitSheet.addEventListener('click', e => { if (e.target === unitSheet) unitSheet.close(); });
 function openUnits() {
-  const row = (u, ws, icon) => { const rs = ws.filter(w => w.w.includes('[')), n = (b, a) => a.filter(w => b.known.has(w.id)).length;
-    return `<button data-act="unit" data-v="${u}" ${u === unit() ? 'aria-current="true"' : ''}>${icon}<span><strong>${unitName(u)}${u ? ` <span lang="ja">${unitSpan(u)}</span>` : ''}</strong><small>빈칸 ${n(BOOKS.blank, ws)} / ${ws.length}, 읽기 ${n(BOOKS.read, rs)} / ${rs.length}</small></span></button>`; };
-  unitSheet.innerHTML = `<div class="grab"><h2>unit 고르기</h2><button class="pill" data-act="unitshut">닫기</button></div><div class="rows">${row(0, WORDS.joyo, '')}${Object.keys(UNITS).map(u => row(+u, UNITS[u], `<i>${u}</i>`)).join('')}</div>`;
+  const row = (u, ws, icon) => { const gs = [...new Set(ws.map(w => w.g))], rs = ws.filter(w => w.w.includes('[')), n = (b, a) => a.filter(w => b.known.has(w.id)).length;
+    return `<button data-act="unit" data-v="${u}" ${u === unit() ? 'aria-current="true"' : ''}>${icon}<span><strong>${unitName(u)}${u ? ` <span lang="ja">${unitSpan(u)}</span>` : ''}</strong><small>학습 ${gs.filter(g => han.has(g.kanji)).length} / ${gs.length}자, 빈칸 ${n(BOOKS.blank, ws)} / ${ws.length}, 읽기 ${n(BOOKS.read, rs)} / ${rs.length}</small></span></button>`; };
+  unitSheet.innerHTML = `<div class="grab"><h2>unit 고르기</h2><button class="pill" data-act="unitshut">닫기</button></div><div class="rows">${row(0, view === 'card' && step !== 'review' ? setGroups().flatMap(g => g.words) : WORDS.joyo, '')}${Object.keys(UNITS).map(u => row(+u, UNITS[u], `<i>${u}</i>`)).join('')}</div>`;
   unitSheet.showModal();
 }
 
