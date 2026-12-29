@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LEVELS = [("joyo", "상용한자"), ("life", "생활표현"), ("exam", "시험필수")]
-APP = ["index.html", "style.css", "app.js", "ilmquiz.js", "ilm.js", "stat.js", "story.js", "ilmutta/book.json"]
+APP = ["index.html", "style.css", "app.js", "ilmquiz.js", "ilm.js", "stat.js", "card.js", "ilmutta/book.json"]
 RUBY = re.compile(r"\[([^\[\]|{}]+)\|([ぁ-ゖー]+)\]")
 KANJI = re.compile(r"[\u3400-\u9fff々]")
 TYPES = {"음", "훈", "예외", ""}
@@ -138,8 +138,19 @@ def main():
     js = "/* 자동 생성 — scripts/build.py. 직접 고치지 말 것. */\nwindow.JPN = " \
          + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n"
     (ROOT / "words.js").write_text(js, encoding="utf-8")
-    (ROOT / "story.js").write_text("/* 자동 생성 — data/story.txt 를 고치고 scripts/build.py. */\nwindow.STORY = {\n"
-        + ",\n".join(f"{json.dumps(k, ensure_ascii=False)}:{json.dumps(v, ensure_ascii=False, separators=(',', ':'))}" for k, v in story.items())
+    # 학습 카드 — 읽기별 단어(data/card.json, scripts/card_words.py 가 만든다)와 이야기를 한 파일로
+    card = json.loads((ROOT / "data" / "card.json").read_text(encoding="utf-8"))
+    words = {g["kanji"]: g["words"] for g in data["joyo"]["groups"]}
+    for k, v in story.items():
+        told = {plain(w) for _, w, _ in v}
+        card.setdefault(k, {"w": [], "sp": [], "on": [], "kun": []})
+        card[k]["s"] = v
+        card[k]["sp"] = [r for r in card[k]["sp"] if plain(r[0] if isinstance(r[1], str) else words[r[0]][r[1]]["w"]) not in told]
+    for g in data["joyo"]["groups"]:
+        if g["kanji"] not in card or not card[g["kanji"]]["w"]:
+            print(f"알림: {g['kanji']} 의 카드 단어가 없음 — scripts/card_words.py 를 돌릴 것")
+    (ROOT / "card.js").write_text("/* 자동 생성 — scripts/build.py. 재료는 data/card.json · data/story.txt */\nwindow.CARD = {\n"
+        + ",\n".join(f"{json.dumps(k, ensure_ascii=False)}:{json.dumps(v, ensure_ascii=False, separators=(',', ':'))}" for k, v in card.items())
         + "\n};\n", encoding="utf-8")
     # 홈 화면 위젯(클로드 위젯 등)이 읽는 작은 파일 — 단어 · 읽기 · 뜻만
     (ROOT / "widget").mkdir(exist_ok=True)

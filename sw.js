@@ -1,6 +1,6 @@
 /* 자동 생성 — scripts/build.py. 직접 고치지 말 것. */
-const V = 'jpn-fb3bd756be77';
-const SHELL = ["./", "./index.html", "./style.css", "./app.js", "./ilmquiz.js", "./ilm.js", "./stat.js", "./story.js", "./ilmutta/book.json", "./words.js", "./manifest.webmanifest", "./icons/icon-180.png"];
+const V = 'jpn-edd32943eea6';
+const SHELL = ["./", "./index.html", "./style.css", "./app.js", "./ilmquiz.js", "./ilm.js", "./stat.js", "./card.js", "./ilmutta/book.json", "./words.js", "./manifest.webmanifest", "./icons/icon-180.png"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V)
     .then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' }))))
