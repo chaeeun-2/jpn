@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LEVELS = [("joyo", "상용한자"), ("life", "생활표현"), ("exam", "시험필수")]
-APP = ["index.html", "style.css", "app.js", "ilmquiz.js", "ilm.js", "stat.js", "card.js", "ilmutta/book.json"]
+APP = ["index.html", "style.css", "app.js", "ilmquiz.js", "ilm.js", "stat.js", "life.js", "card.js", "ilmutta/book.json"]
 RUBY = re.compile(r"\[([^\[\]|{}]+)\|([ぁ-ゖー]+)\]")
 KANJI = re.compile(r"[\u3400-\u9fff々]")
 TYPES = {"음", "훈", "예외", ""}
@@ -56,6 +56,7 @@ def load():
                     continue
                 if w.get("type", "") not in TYPES:
                     errs.append(f"{where}: type 은 음 · 훈 · 예외 중 하나")
+                check_ruby(w.get("tip", ""), where, errs)
                 blanks = re.findall(r"\{[^{}]*\}", w["ex"])
                 if len(blanks) != 1:
                     errs.append(f"{where}: 예문의 빈칸 {{}} 은 꼭 하나")

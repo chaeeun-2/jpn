@@ -1,12 +1,12 @@
 'use strict';
 /* 진도 화면 — 오늘 · 달력(데일리 트래커) · 전체 진도. 숫자는 이 기기에 남은 기록에서만 읽는다.
-   하루 기록 log = { 날: { han: 학습한 한자, 단계(joyo · joyoR · life · exam …): 퀴즈에서 푼 단어(틀려도 셈), ilmk: 일무따에서 「외움」 한 것, ilm: 푼 퀴즈, rev: 복습, joyoAll: 그날 분량(학습 · 빈칸 · 읽기)을 마침, heard: 들은 문장 } } */
+   하루 기록 log = { 날: { han: 학습한 한자, 단계(joyo · joyoR · life · exam …): 퀴즈에서 푼 단어(틀려도 셈), ilmk · lifek: 일무따 · 생활표현에서 「외움」 한 것, ilm: 푼 퀴즈, rev: 복습, joyoAll: 그날 분량(학습 · 빈칸 · 읽기)을 마침, heard: 들은 문장 } } */
 function makeSTAT() {
   const DAILY = 3, sum = (d, ...ks) => ks.reduce((n, k) => n + (d[k] || 0), 0);
   const UNIT_ALL = Math.max(30, ...Object.keys(UNITS));     // 책은 모두 30 unit. 아직 자료가 없는 unit 은 흐린 칸으로 둔다
   let back = 0, sel = 0, selU = 0, selL = 0;         // sel = 말풍선을 띄운 날(없으면 0). selU · selL = 고른 칸. 0 이면 아직 다 못 외운 첫 칸
   const dateOf = d => new Date(d * 864e5), name = d => { const t = dateOf(d); return `${t.getUTCMonth() + 1}월 ${t.getUTCDate()}일 ${'일월화수목금토'[t.getUTCDay()]}요일`; };
-  const solved = d => LEVELS.reduce((n, l) => n + sum(d, l, l + 'R'), sum(d, 'han', 'ilmk', 'ilm', 'rev'));
+  const solved = d => LEVELS.reduce((n, l) => n + sum(d, l, l + 'R'), sum(d, 'han', 'ilmk', 'lifek', 'ilm', 'rev'));
   const both = d => !!d.joyoAll && (d.ilmk || 0) >= DAILY;     // 상용한자 학습 · 빈칸 · 읽기와 일무따 외움을 모두 채운 날
   const gauge = (n, all, cls = '') => `<div class="gauge ${cls}"><i style="width:${all ? Math.min(100, n / all * 100) : 0}%"></i></div>`;
   const row = (t, n, all, more = '') => `<div class="prog"><p><span>${t}</span><span><b>${n.toLocaleString()}</b>${all ? ` / ${all.toLocaleString()}` : '개'}${more}</span></p>${all ? gauge(n, all) : ''}</div>`;
@@ -27,7 +27,7 @@ function makeSTAT() {
   function detail(log, day) {
     const d = log[day] || {}, item = (k, v) => `<span><em>${k}</em>${v}</span>`, one = (...xs) => { const on = xs.filter(x => x[1]); return on.map(([t, n]) => on.length > 1 || t === '퀴즈' ? `${t} <b>${n}</b>` : `<b>${n}</b>`).join(' / '); };
     const joyo = d.han || d.joyo || d.joyoR ? item('상용한자', [['학습', d.han], ['빈칸', d.joyo], ['읽기', d.joyoR]].map(([t, n]) => `${t} <b>${n || 0}</b>`).join(' / ')) : '';
-    const rest = [['일무따', one(['외움', d.ilmk], ['퀴즈', d.ilm])], [JPN.life.name, one(['', sum(d, 'life', 'lifeR')])]].filter(x => x[1]), etc = solved(d) + (d.heard || 0);
+    const rest = [['일무따', one(['외움', d.ilmk], ['퀴즈', d.ilm])], [JPN.life.name, one(['외움', d.lifek], ['퀴즈', sum(d, 'life', 'lifeR')])]].filter(x => x[1]), etc = solved(d) + (d.heard || 0);
     if (!joyo && !rest.length && etc) rest.push(['그 밖의 학습', `<b>${etc}</b>`]);
     return `${joyo ? `<p>${joyo}</p>` : ''}${rest.length ? `<p>${rest.map(x => item(...x)).join('')}</p>` : ''}${joyo || rest.length ? '' : '<p>기록 없음</p>'}`;
   }
@@ -81,7 +81,7 @@ function makeSTAT() {
   function draw() {
     const log = read('log', {}), d = log[today()] || {}, n = streak(log), late = todayDue().length + hanDue().length + LEVELS.filter(l => l !== 'joyo' && shown(l)).reduce((s, l) => s + Object.values(BOOKS).reduce((t, b) => t + WORDS[l].filter(w => b.known.has(w.id) && b.rev[w.id]?.d <= today()).length, 0), 0);
     const ilm = ILM.progress(), known = (l, b, f = () => true) => WORDS[l].filter(w => f(w) && b.known.has(w.id)).length;
-    const extra = ['life', 'exam'].filter(shown).map(l => [JPN[l].name, sum(d, l, l + 'R')]).concat([['일무따 퀴즈', d.ilm || 0], ['복습', d.rev || 0], ['들은 문장', d.heard || 0]]);
+    const extra = ['life', 'exam'].filter(shown).map(l => [JPN[l].name, sum(d, l, l + 'R', l + 'k')]).concat([['일무따 퀴즈', d.ilm || 0], ['복습', d.rev || 0], ['들은 문장', d.heard || 0]]);
     $('#main').innerHTML = `<section class="card stats"><h2>오늘 <span>${n ? `${n}일째 이어서` : ''}</span></h2>
         ${goal('상용한자 학습', hanLog().ids.length, GOAL.han)}${goal('상용한자 빈칸', didToday('blank'), GOAL.word)}${goal('상용한자 읽기', didToday('read'), GOAL.word)}${goal('일무따 외움', d.ilmk || 0, DAILY)}
         <div class="tiles">${extra.map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>

@@ -4,7 +4,7 @@
    문장마다 [넘어오는 곳, 문장 시작, 끝](초)이 적혀 있다. 화면 부품(ruby · soundBtn …)은 app.js 것을 쓴다. */
 function makeILM() {
   const KIND = { all: '전체', w: '단어', p: '문형', c: '회화' }, SPEED = [1, 0.8, 0.6, 1.2];
-  const STORE = 'jpnvoice';                              // 소리 보관함. jpn- 으로 시작하면 앱을 고칠 때마다 지워진다
+  const STORE = 'jpnvoice2', OLD = 'jpnvoice';                              // 소리 보관함. jpn- 으로 시작하면 앱을 고칠 때마다 지워진다. 12-29 에 음량을 키운 새 소리로 바꾸며 이름을 바꿨다. 옛 보관함(OLD)은 새 소리를 받을 때마다 하나씩 비우고, 인터넷이 없을 때만 쓴다
   const I = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   const IC = { play: I('M8 5.500v13l10.500-6.500z'), pause: I('M8.500 5.500v13M15.500 5.500v13'), prev: I('M18 6v12l-8.500-6zM6.500 6v12'), next: I('M6 6v12l8.500-6zM17.500 6v12'),
     down: I('M6 9.500l6 6 6-6'), loop: I('M17 3.500 20 6.500l-3 3M4 12V9.500a3 3 0 0 1 3-3h13M7 20.500 4 17.500l3-3M20 12v2.500a3 3 0 0 1-3 3H4') };
@@ -85,13 +85,15 @@ function makeILM() {
   async function fetchVoice(f) {
     const c = window.caches ? await caches.open(STORE).catch(() => null) : null;
     const hit = c && await c.match(f); if (hit) return hit.blob();
-    const r = await fetch(f); if (!r.ok) throw 0;
+    const r = await fetch(f + VER).catch(() => null), was = r?.ok ? null : await oldVoice(f); if (was) return was.blob(); if (!r?.ok) throw 0;
     const copy = r.clone(), b = await r.blob();
-    if (c) await c.put(f, copy).then(() => saved.add(f)).catch(() => {});
+    if (c) await c.put(f, copy).then(() => { saved.add(f); dropOld(f); }).catch(() => {});
     return b;
   }
-  const getting = new Map(), saved = new Set();           // saved = 이 기기에 받아 둔 소리
+  const VER = '?v=2', oldVoice = f => window.caches ? caches.open(OLD).then(c => c.match(f)).catch(() => null) : null, dropOld = f => caches.open(OLD).then(c => c.delete(f)).catch(() => {});
+  const getting = new Map(), had = new Set(), saved = new Set();           // saved = 이 기기에 받아 둔 소리
   if (window.caches) caches.open(STORE).then(c => c.keys()).then(ks => ks.forEach(k => saved.add('ilmutta/' + new URL(k.url).pathname.split('/').pop()))).catch(() => {});
+  if (window.caches) caches.has(OLD).then(y => y && caches.open(OLD).then(c => c.keys()).then(ks => ks.length ? ks.forEach(k => had.add('ilmutta/' + new URL(k.url).pathname.split('/').pop())) : caches.delete(OLD))).catch(() => {});
   function ready(f) {
     if (urls.has(f)) return Promise.resolve(urls.get(f));
     if (!getting.has(f)) getting.set(f, fetchVoice(f).then(b => { const u = URL.createObjectURL(b); urls.set(f, u); return u; }).finally(() => getting.delete(f)));
@@ -110,7 +112,7 @@ function makeILM() {
     }
     const f = file(it), run = ++gone; single = one ? it : null; playing = true;
     const t = it[vm()][from ?? 1];
-    if (src !== f && !urls.has(f) && saved.has(f)) {      // 받아 둔 소리는 인터넷을 거치지 않고 꺼내 쓴다
+    if (src !== f && !urls.has(f) && (saved.has(f) || had.has(f) && navigator.onLine === false)) {      // 받아 둔 소리는 인터넷을 거치지 않고 꺼내 쓴다
       src = ''; au.pause(); paintPlay();
       return ready(f).then(() => { if (run === gone && playing) start(it, one, from); }).catch(() => { saved.delete(f); stop(); toast('소리를 꺼내지 못했습니다. 다시 눌러 주세요'); });
     }
@@ -118,7 +120,7 @@ function makeILM() {
       au.pause();
       /* 이미 받은 소리면 그대로, 아니면 받으면서 바로 튼다 (기다리면 iPhone 이 재생을 막는다) */
       src = f; seekTo = t; ready(f).catch(() => {});
-      au.src = urls.get(f) || f;
+      au.src = urls.get(f) || f + VER;
     } else au.currentTime = t;
     au.defaultPlaybackRate = au.playbackRate = speed;
     paintPlay(); info(it);
@@ -174,9 +176,9 @@ function makeILM() {
     const c = await caches.open(STORE), have = new Set((await c.keys()).map(r => new URL(r.url).pathname.split('/').pop()));
     const all = ['a', 'b'].flatMap(m => LS.map(l => file({ l }, m))), todo = all.filter(f => !have.has(f.split('/').pop()));
     if (!todo.length) return toast('이미 60과를 모두 받았습니다. 인터넷 없이도 나옵니다');
-    saving = { off: false, n: all.length - todo.length, all: all.length }; toast('모두 170MB쯤 됩니다. 와이파이에서 받으세요. 다시 누르면 멈춥니다'); navigator.storage?.persist?.(); paintSave();
+    saving = { off: false, n: all.length - todo.length, all: all.length }; toast('모두 200MB쯤 됩니다. 와이파이에서 받으세요. 다시 누르면 멈춥니다'); navigator.storage?.persist?.(); paintSave();
     let bad = false;
-    const work = async () => { while (todo.length && !saving.off && !bad) { const f = todo.shift(); try { const r = await fetch(f); if (!r.ok) throw 0; await c.put(f, r); saved.add(f); saving.n++; paintSave(); } catch { bad = true; } } };
+    const work = async () => { while (todo.length && !saving.off && !bad) { const f = todo.shift(); try { const r = await fetch(f + VER); if (!r.ok) throw 0; await c.put(f, r); saved.add(f); dropOld(f); saving.n++; paintSave(); } catch { bad = true; } } };
     await Promise.all([work(), work(), work()]);
     const off = saving.off; saving = null; paintSave();
     toast(bad ? '받다가 끊겼습니다. 다시 누르면 이어서 받습니다' : off ? '멈췄습니다. 다시 누르면 이어서 받습니다' : '60과를 모두 받았습니다. 인터넷 없이도 나옵니다');

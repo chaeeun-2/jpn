@@ -150,17 +150,24 @@ function pickVoice() {
   return all.length;
 }
 if (window.speechSynthesis) { pickVoice(); speechSynthesis.addEventListener?.('voiceschanged', pickVoice); }
+/* 소리를 낼 수 있는지. 못 내면 까닭을 알린다 */
+function canSpeak(quiet) {
+  const why = !window.speechSynthesis ? '이 브라우저는 소리를 지원하지 않습니다' : pickVoice() && !voice ? '기기에 일본어 음성이 없습니다. 설정에서 내려받아 주세요' : '';
+  if (why && !quiet) toast(why);
+  return !why;
+}
+const koVoice = () => speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang)).sort((a, b) => /premium|프리미엄|enhanced|향상|yuna|유나|google/i.test(b.name) - /premium|프리미엄|enhanced|향상|yuna|유나|google/i.test(a.name))[0] || null;
 function say(...parts) {
-  if (!window.speechSynthesis) return toast('이 브라우저는 소리를 지원하지 않습니다');
-  if (pickVoice() && !voice) return toast('기기에 일본어 음성이 없습니다. 설정에서 내려받아 주세요');
-  speechSynthesis.cancel();
+  if (!canSpeak()) return;
+  hush();
   for (const p of parts.filter(p => /[^\s。、！？「」]/.test(p))) {
     const u = new SpeechSynthesisUtterance(p);
     u.lang = 'ja-JP'; u.rate = 0.9; if (voice) u.voice = voice;
     speechSynthesis.speak(u);
   }
 }
-const hush = () => window.speechSynthesis && speechSynthesis.cancel();
+let lifeStop = null;                                   // 생활표현 「듣기」가 이어 읽는 중이면 멈춘다(life.js)
+function hush() { lifeStop?.(); if (window.speechSynthesis) speechSynthesis.cancel(); }
 
 /* 예문을 앞 · 빈칸에 들어갈 말 · 뒤로 나눈다. {} 은 단어 그대로, {…} 은 활용한 모양 */
 function split(w) {
@@ -168,10 +175,13 @@ function split(w) {
   return [m[1], m[2] || w.w, m[3]];
 }
 /* 단어는 가나로 읽힌다 — 한자로 주면 中(なか)를 ちゅう 로 읽는 일이 생긴다 */
-const sayWord = w => say(kana(w.w));
+const wordSound = w => w.w === 'は' ? 'わ' : kana(w.w);   // 조사 は 는 わ 로 읽는다
+const sayWord = w => say(wordSound(w));
+/* 빈칸 앞의 글. 단위는 앞의 숫자도 가나로 읽힌다 — 二重(ふたえ)를 にえ 로 읽는 일이 없게 */
+const before = (w, a) => plain(w.pos === '단위' ? a.replace(/\[[^\[\]|]+\|([^\[\]|]+)\]$/, '$1') : a);
 function saySentence(w, full) {
   const [a, b, c] = split(w);
-  say(plain(a) + (full ? kana(b) : 'なになに') + plain(c));
+  say(before(w, a) + (full ? kana(b) : 'なになに') + plain(c));
 }
 
 /* ── 카드 ── */
@@ -223,6 +233,7 @@ function wentToday(lv, k) {
   const r = read(`day.${lv}.${k}`, null), p = `${lv} ${k} `;
   return new Set([...(r?.d === today() ? r.ids.filter(id => BOOKS[k].known.has(id)) : []), ...triedAll().filter(x => x.startsWith(p)).map(x => x.slice(p.length))]);
 }
+const lifeLog = () => { const r = read('day.lifek', null); return r?.d === today() ? r.ids : []; };   // 생활표현에서 오늘 「외움」을 누른 것
 function pool() {
   const all = quizWords().filter(w => !onlyMarks || marks.has(w.id)), todo = w => !cur().known.has(w.id) && (onlyMarks || !missed(kind(), w.id));   // 상용한자에서 틀린 단어는 복습으로 넘어갔다
   const fresh = (bySet() ? lateOn ? latePick() : planWords(kind()) : all).filter(todo);
@@ -316,7 +327,7 @@ function answer(id) {
   picked = id;
   const w = deck[0], b = cur(), again = b.known.has(w.id);
   if (w.g.unit && !seen.has(w.id)) { seen.add(w.id); write('seen', [...seen]); }
-  const quiz = !again && !reviewing(), first = quiz && !wentToday(level, kind()).has(w.id);
+  const quiz = (!again || w.lv === 'life') && !reviewing(), first = quiz && !wentToday(level, kind()).has(w.id);
   if (first) { write('day.tried', { d: today(), ids: [...triedAll(), `${level} ${kind()} ${w.id}`] }); track(level + b.suffix); }
   if (id === w.id) {
     const s = again ? (b.rev[w.id]?.s ?? 0) + 1 : 0;
@@ -497,6 +508,7 @@ function studyView() {
 
 function cardView() {
   if (studying()) return studyView();
+  if (LIFE.on()) return LIFE.card();
   if (reviewing() && hanMode) return hanReview();
   if (!WORDS[level].length) return `<div class="empty"><h2>${JPN[level].name} 단어가 아직 없습니다</h2><p>캡처나 PDF를 라임에게 주면<br>이 단계에 퀴즈가 생깁니다.</p></div>`;
   const all = quizWords(), w = deck[0], kn = all.filter(x => cur().known.has(x.id)).length;
@@ -507,7 +519,7 @@ function cardView() {
     const r = revList(), plan = r.plan, extra = r.miss || [], mine = l => [...new Set([...l, ...extra])].filter(x => x.startsWith(kind() + ' ')).map(x => BY[x.slice(kind().length + 1)]).filter(x => x && inUnit(x)).length;
     return topBar(Math.max(0, mine(plan) - left), mine(plan.slice(0, REV_DAY)) || mine(plan), w?.g.unit, kind());   // 「더 하기」로 늘린 몫은 초과로 센다
   };
-  const bar = `${level === 'joyo' ? joyoTop() : `<div class="stat"><span>오늘 <b>${wentToday(level, kind()).size}</b>개</span>${left ? `<span>복습 <b>${left}</b></span>` : ''}<span class="r">외움 <b>${kn}</b> / ${all.length}</span></div>`}
+  const bar = `${level === 'joyo' ? joyoTop() : level === 'life' ? LIFE.top(wentToday(level, kind()).size + '문제', left ? `<span class="meta today">복습 <b>${left}</b></span>` : '') : `<div class="stat"><span>오늘 <b>${wentToday(level, kind()).size}</b>개</span>${left ? `<span>복습 <b>${left}</b></span>` : ''}<span class="r">외움 <b>${kn}</b> / ${all.length}</span></div>`}
     <div class="bar">${rv ? revSeg() : canRead() ? `<div class="seg" role="group" aria-label="퀴즈 종류">${seg('blank', '빈칸')}${seg('read', '읽기')}</div>` : ''}<span class="gap"></span>${set || rv ? '' : gradePick()}
     ${rv ? '' : `<button class="pill" data-act="onlymarks" aria-pressed="${onlyMarks}">책갈피만</button>`}
     <button class="pill" data-act="shuffle">${ICON.mix}셔플</button></div>`;
@@ -539,7 +551,7 @@ function cardView() {
     <div class="row"><p>${talk(w.exko)}</p>${soundBtn('saysent', w.id, '예문 듣기')}</div>
     ${picked ? `<div class="answer">${w.g.kanji ? `<div class="kan" lang="ja"><span>${w.g.kanji}</span></div>` : ''}
       <div><span class="w" lang="ja">${ruby(w.w)}</span>${w.type ? ` <span class="meta ${typeCls[w.type]}">${typeName[w.type]}</span>` : ''}
-      <div class="meta">${w.g.hunum || w.g.title || ''}<br>${readings(w.g)}</div></div>
+      <div class="meta">${w.g.hunum || w.g.title || ''}${w.tip ? `<br>${ruby(w.tip)}` : ''}<br>${readings(w.g)}</div></div>
       ${soundBtn('sayword', w.id, '단어 듣기')}</div>` : ''}
   </section>
   <div class="opts">${opts.map(o => `<button lang="ja" data-act="pick" data-id="${o.id}" ${picked ? 'disabled' : ''}
@@ -568,7 +580,7 @@ function fillList() {
           <button class="open" data-act="open" data-id="${w.id}" aria-expanded="${op}"><span class="w" lang="ja">${ruby(w.w)}</span><span class="ko">${w.type ? `<span class="${typeCls[w.type]}">${w.type}</span> ` : ''}${w.ko}${BOOKS.read.known.has(w.id) ? ' <span class="readok">읽기 ✓</span>' : ''}</span></button>
           ${soundBtn('sayword', w.id, '단어 듣기')}${markBtn(w)}
           <button class="know" data-act="know" data-id="${w.id}" aria-pressed="${known.has(w.id)}">${knowText(known.has(w.id))}</button></div>
-          ${op ? `<div class="exa"><div class="row"><span class="sent" lang="ja">${ruby(a)}<b>${ruby(b)}</b>${ruby(c)}</span>${soundBtn('sayfull', w.id, '예문 듣기')}</div><p class="ko">${w.exko}</p></div>` : ''}</div>`;
+          ${op ? `<div class="exa"><div class="row"><span class="sent" lang="ja">${ruby(a)}<b>${ruby(b)}</b>${ruby(c)}</span>${soundBtn('sayfull', w.id, '예문 듣기')}</div><p class="ko">${w.exko}</p>${w.tip ? `<p class="ko">${ruby(w.tip)}</p>` : ''}</div>` : ''}</div>`;
       }).join('')}</section>`;
   }).join('');
   $('#rows').innerHTML = html || `<div class="empty"><p>${!WORDS[level].length ? `${JPN[level].name} 단어가 아직 없습니다.` : query ? '검색 결과가 없습니다.' : '여기에 해당하는 단어가 없습니다.'}</p></div>`;
@@ -578,7 +590,7 @@ function fillList() {
 function render() {
   $('#levels').innerHTML = ['joyo', 'ilm', 'life', 'exam'].filter(shown).map(l => {
     const on = l === level && view !== 'stat';
-    return l === 'ilm' || l === 'joyo' ? `<button data-act="menu" data-v="${l}" class="droptab" aria-haspopup="true" aria-expanded="${menuOf === l}" aria-controls="ilmmenu" aria-pressed="${on}">${l === 'ilm' ? '일무따' : JPN[l].name}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg></button>`
+    return MENU[l] ? `<button data-act="menu" data-v="${l}" class="droptab" aria-haspopup="true" aria-expanded="${menuOf === l}" aria-controls="ilmmenu" aria-pressed="${on}">${l === 'ilm' ? '일무따' : JPN[l].name}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg></button>`
       : `<button data-act="level" data-v="${l}" aria-pressed="${on}">${JPN[l].name}</button>`;
   }).join('');
   document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view));
@@ -587,18 +599,23 @@ function render() {
   $('#main').innerHTML = view === 'card' ? cardView() : listView();
   if (view === 'list') { $('#q').value = query; fillList(); }
 }
-/* 「상용한자」 · 「일무따」 탭을 누르면 아래로 열리는 상자. 두 탭이 한 상자를 같이 쓴다 */
+/* 「상용한자」 · 「일무따」 · 「생활표현」 탭을 누르면 아래로 열리는 상자. 세 탭이 한 상자를 같이 쓴다 */
 let menuOf = '';                                       // 지금 상자를 연 탭
+const MENU = {                                         // act = 고르면 부르는 것, now = 지금 고른 것
+  joyo: { act: 'step', all: () => STEP, now: () => view === 'card' ? step : '' },
+  ilm: { act: 'enter', all: () => ILM.kinds(), now: () => ILM.now() },
+  life: { act: 'lifestep', all: () => LIFE.KIND, now: () => view === 'card' ? LIFE.now() : '' }
+};
 const dropTab = l => $(`.droptab[data-v=${l}]`);
 function shutMenu() { $('#ilmmenu').hidden = true; if (menuOf) dropTab(menuOf)?.setAttribute('aria-expanded', 'false'); menuOf = ''; }
 function openMenu(l) {
   shutMenu(); menuOf = l;
-  const m = $('#ilmmenu'), t = dropTab(l), joyo = l === 'joyo', here = level !== l || view === 'stat' ? '' : joyo ? (view === 'card' ? step : '') : ILM.now(), due = joyo ? todayDue().length + hanDue().length : 0;
-  m.dataset.of = l; m.setAttribute('aria-label', `${joyo ? '상용한자' : '일무따'}에서 볼 것`);
-  m.innerHTML = Object.entries(joyo ? STEP : ILM.kinds()).map(([k, n]) => `<button data-act="${joyo ? 'step' : 'enter'}" data-v="${k}" ${k === here ? 'aria-current="true"' : ''}><span>${n}${k === 'review' && due ? ` <small>${due}</small>` : ''}</span>${k === here ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>' : ''}</button>`).join('');
+  const m = $('#ilmmenu'), t = dropTab(l), joyo = l === 'joyo', me = MENU[l], here = level !== l || view === 'stat' ? '' : me.now(), due = joyo ? todayDue().length + hanDue().length : 0;
+  m.dataset.of = l; m.setAttribute('aria-label', `${l === 'ilm' ? '일무따' : JPN[l].name}에서 볼 것`);
+  m.innerHTML = Object.entries(me.all()).map(([k, n]) => `<button data-act="${me.act}" data-v="${k}" ${k === here ? 'aria-current="true"' : ''}><span>${n}${k === 'review' && due ? ` <small>${due}</small>` : ''}</span>${k === here ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>' : ''}</button>`).join('');
   m.hidden = false; t.setAttribute('aria-expanded', 'true');
   const h = m.offsetParent.getBoundingClientRect(), r = t.getBoundingClientRect();
-  m.style.left = Math.max(12, r.left - h.left + r.width / 2 - m.offsetWidth / 2) + 'px'; m.style.top = r.bottom - h.top + 6 + 'px';
+  m.style.left = Math.max(12, Math.min(h.width - 12 - m.offsetWidth, r.left - h.left + r.width / 2 - m.offsetWidth / 2)) + 'px'; m.style.top = r.bottom - h.top + 6 + 'px';
 }
 function paintTheme() {
   const dark = document.documentElement.dataset.theme === 'dark', b = $('#theme');
@@ -661,6 +678,12 @@ const ACT = {
     if (level !== 'ilm') { hush(); query = ''; ILM.enter(); level = 'ilm'; write('level', level); }
     ILM.pick(k); render(); scrollTo(0, 0);
   },
+  lifestep(v) {                                         // 생활표현의 듣기 · 퀴즈
+    shutMenu(); if (level !== 'life') { ILM.stop(); ILM.enter(); level = 'life'; write('level', level); query = ''; }
+    if (view !== 'card') { if (view === 'list') ILM.toView('card'); view = 'card'; write('view', view); }
+    hush(); LIFE.pick(v); deal(); render(); scrollTo(0, 0);
+  },
+  life: (v, id) => LIFE.act(v, id),
   level(v) {
     if (view === 'stat') { view = read('view', 'card') === 'list' ? 'list' : 'card'; if (v === level) { deal(); render(); return scrollTo(0, 0); } }   // 진도 화면에서 탭을 누르면 그 탭으로
     if (v === level) return; ILM.stop(); ILM.enter(); level = v; write('level', v); query = ''; hush(); deal(); render(); scrollTo(0, 0);
@@ -681,7 +704,11 @@ const ACT = {
   know(v, id) {                                       // 리스트의 외움은 빈칸 · 읽기를 함께 바꾼다
     const off = known.has(id);
     for (const b of Object.values(BOOKS)) off ? forget(b, id) : b.known.has(id) || (b.suffix && !BY[id].w.includes('[')) || learn(b, id);
-    markDay(); fillList();
+    if (BY[id].lv === 'life') {                          // 생활표현은 오늘 「외움」을 누른 것도 센다. 취소하면 뺀다
+      const ids = lifeLog().filter(x => x !== id); if (!off) ids.push(id);
+      write('day.lifek', { d: today(), ids }); const l = read('log', {}); (l[today()] ??= {}).lifek = ids.length; write('log', l);
+    }
+    markDay(); view === 'list' ? fillList() : render();
   },
   mode(v) { lateOn = false; hanMode = v === 'han'; write('hanmode', hanMode); if (!hanMode) { mode = v; write('mode', v); } hush(); deal(); render(); },
   sayword: (v, id) => sayWord(BY[id]),
@@ -702,7 +729,7 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && dealt !== today() && (view === 'card' || level === 'ilm')) { deal(); dealt = today(); render(); }
 });
 
-const ILM = makeILM(), STAT = makeSTAT();
+const ILM = makeILM(), STAT = makeSTAT(), LIFE = makeLIFE(); lifeStop = LIFE.stop;
 /* 하루 기록이 생기기 전에 남은 오늘 분량을 한 번 옮긴다 */
 if (!read('log', null)) {
   const l = {};

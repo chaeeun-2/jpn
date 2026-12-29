@@ -328,5 +328,210 @@
 "word": "下手だ",
 "reading": "へただ",
 "meaning": "못하다, 서투르다"
+},
+{
+"word": "これ",
+"reading": "これ",
+"meaning": "이것"
+},
+{
+"word": "それ",
+"reading": "それ",
+"meaning": "그것"
+},
+{
+"word": "あれ",
+"reading": "あれ",
+"meaning": "저것"
+},
+{
+"word": "どれ",
+"reading": "どれ",
+"meaning": "어느 것"
+},
+{
+"word": "この",
+"reading": "この",
+"meaning": "이 ~ (뒤에 명사)"
+},
+{
+"word": "その",
+"reading": "その",
+"meaning": "그 ~ (뒤에 명사)"
+},
+{
+"word": "あの",
+"reading": "あの",
+"meaning": "저 ~ (뒤에 명사)"
+},
+{
+"word": "どの",
+"reading": "どの",
+"meaning": "어느 ~ (뒤에 명사)"
+},
+{
+"word": "ここ",
+"reading": "ここ",
+"meaning": "여기"
+},
+{
+"word": "そこ",
+"reading": "そこ",
+"meaning": "거기"
+},
+{
+"word": "あそこ",
+"reading": "あそこ",
+"meaning": "저기"
+},
+{
+"word": "どこ",
+"reading": "どこ",
+"meaning": "어디"
+},
+{
+"word": "こちら",
+"reading": "こちら",
+"meaning": "이쪽 (정중한 말)"
+},
+{
+"word": "そちら",
+"reading": "そちら",
+"meaning": "그쪽 (정중한 말)"
+},
+{
+"word": "あちら",
+"reading": "あちら",
+"meaning": "저쪽 (정중한 말)"
+},
+{
+"word": "どちら",
+"reading": "どちら",
+"meaning": "어느 쪽 (정중한 말)"
+},
+{
+"word": "こっち",
+"reading": "こっち",
+"meaning": "이쪽 (편한 말)"
+},
+{
+"word": "そっち",
+"reading": "そっち",
+"meaning": "그쪽 (편한 말)"
+},
+{
+"word": "あっち",
+"reading": "あっち",
+"meaning": "저쪽 (편한 말)"
+},
+{
+"word": "どっち",
+"reading": "どっち",
+"meaning": "어느 쪽 (편한 말)"
+},
+{
+"word": "が",
+"reading": "が",
+"meaning": "~이, ~가"
+},
+{
+"word": "な",
+"reading": "な",
+"meaning": "~한, ~하는 (な형용사 뒤)"
+},
+{
+"word": "は",
+"reading": "は",
+"meaning": "~은, ~는"
+},
+{
+"word": "の",
+"reading": "の",
+"meaning": "~의, ~의 것"
+},
+{
+"word": "で",
+"reading": "で",
+"meaning": "~에서, ~로 (수단 · 방법)"
+},
+{
+"word": "に",
+"reading": "に",
+"meaning": "~에 (장소 · 시간), ~에게"
+},
+{
+"word": "と",
+"reading": "と",
+"meaning": "~와, ~랑"
+},
+{
+"word": "も",
+"reading": "も",
+"meaning": "~도"
+},
+{
+"word": "を",
+"reading": "を",
+"meaning": "~을, ~를"
+},
+{
+"word": "から",
+"reading": "から",
+"meaning": "~부터, ~때문에"
+},
+{
+"word": "まで",
+"reading": "まで",
+"meaning": "~까지"
+},
+{
+"word": "や",
+"reading": "や",
+"meaning": "~랑 (여럿 가운데 몇 가지)"
+},
+{
+"word": "度",
+"reading": "ど",
+"meaning": "번"
+},
+{
+"word": "口",
+"reading": "くち",
+"meaning": "입"
+},
+{
+"word": "倍",
+"reading": "ばい",
+"meaning": "배"
+},
+{
+"word": "重",
+"reading": "え",
+"meaning": "겹"
+},
+{
+"word": "人",
+"reading": "にん",
+"meaning": "인, 명"
+},
+{
+"word": "分",
+"reading": "ぷん",
+"meaning": "분"
+},
+{
+"word": "時",
+"reading": "じ",
+"meaning": "시"
+},
+{
+"word": "県",
+"reading": "けん",
+"meaning": "현 (일본의 지역 단위)"
+},
+{
+"word": "どうしますか",
+"reading": "どうしますか",
+"meaning": "어떻게 할 건가요?"
 }
 ]
