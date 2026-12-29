@@ -16,6 +16,7 @@ LEVELS = [("joyo", "상용한자"), ("life", "생활표현"), ("exam", "시험�
 APP = ["index.html", "style.css", "app.js", "ilmquiz.js", "ilm.js", "stat.js", "life.js", "card.js", "ilmutta/book.json"]
 RUBY = re.compile(r"\[([^\[\]|{}]+)\|([ぁ-ゖー]+)\]")
 KANJI = re.compile(r"[\u3400-\u9fff々]")
+VOICE = ""                                # 목소리 판. 지금은 VOICEVOX No.7 「アナウンス」
 TYPES = {"음", "훈", "예외", ""}
 
 
@@ -25,6 +26,32 @@ def plain(s):
 
 def reading(s):
     return RUBY.sub(r"\2", s)
+
+
+def voice_name(key):
+    """소리 파일 이름. 글이 바뀌면 이름도 바뀌어, 옛 소리가 새 글에 붙지 않는다. 목소리를 바꿀 때는 VOICE 를 고친다."""
+    return hashlib.sha1((VOICE + key).encode()).hexdigest()[:10]
+
+
+def add_voice(data):
+    """소리가 다 있는 단어에만 파일 이름(v)을 적는다. 없는 단어는 앱이 기기 음성으로 읽는다."""
+    have, lack = {f.stem for f in (ROOT / "voice").glob("*.m4a")}, 0
+    for lv in data.values():
+        for g in lv["groups"]:
+            for k in ("on", "kun"):
+                names = [voice_name(f"r|{g.get('kanji')}|{r}") for r in g.get(k, [])]
+                if names and all(n + "r" in have for n in names):
+                    g["v" + k] = names
+                lack += bool(names) and "v" + k not in g
+            for w in g["words"]:
+                v = voice_name(w["id"] + "|" + w["ex"])
+                if all(v + k in have for k in "wsq"):
+                    w["v"] = v
+                    if v + "k" in have and v + "l" in have:
+                        w["vk"] = 1
+                lack += "v" not in w
+    if lack:
+        print(f"알림: 소리 파일이 없는 것 {lack}개 — README 「소리 만들기」대로 scripts/voice.py 를 돌릴 것")
 
 
 def check_ruby(s, where, errs):
@@ -130,6 +157,7 @@ def main():
     errs += more
     if errs:
         sys.exit("틀린 곳 %d개\n- %s" % (len(errs), "\n- ".join(errs)))
+    add_voice(data)
     js = "/* 자동 생성 — scripts/build.py. 직접 고치지 말 것. */\nwindow.JPN = " \
          + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n"
     (ROOT / "words.js").write_text(js, encoding="utf-8")

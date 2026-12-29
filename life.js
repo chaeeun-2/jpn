@@ -1,5 +1,5 @@
 'use strict';
-/* 생활표현 「듣기」 — 표현과 예문을 한 장씩 넘겨 보며 이어 듣는다. 화면은 일무따와 같은 모양이고, 소리는 기기 음성이다.
+/* 생활표현 「듣기」 — 표현과 예문을 한 장씩 넘겨 보며 이어 듣는다. 화면은 일무따와 같은 모양이고, 소리는 미리 만든 파일(VOX)이고, 없으면 기기 음성이다.
    듣는 차례: 표현 → 뜻(우리말) → 예문 → 예문 뜻(우리말). 「일본어만」이면 우리말을 뺀다.
    「외움」은 리스트 · 퀴즈와 같은 기록(BOOKS)을 쓴다. 화면 부품(ruby · markBtn …)과 저장은 app.js 것을 쓴다. */
 function makeLIFE() {
@@ -17,10 +17,14 @@ function makeLIFE() {
   let playing = false, run = 0, timer = 0, now = null;
   const koText = s => s.replace(/\([^)]*\)/g, '').replace(/[~「」]/g, ' ').trim();
   function parts(w) {
-    const [a, b, c] = split(w), ja = [['ja', wordSound(w)], ['ja', before(w, a) + kana(b) + plain(c)]];
-    return both && koVoice() ? [ja[0], ['ko', koText(w.ko)], ja[1], ['ko', koText(w.exko)]] : ja;
+    const [a, b, c] = split(w), v = k => w.v && (k < 'm' ? w.vk : 1) ? w.v + k : '', ja = [['ja', wordSound(w), v('w')], ['ja', before(w, a) + kana(b) + plain(c), v('s')]];
+    return both && (w.vk || koVoice()) ? [ja[0], ['ko', koText(w.ko), v('k')], ja[1], ['ko', koText(w.exko), v('l')]] : ja;
   }
-  function speak([lang, text], then) {
+  function speak([lang, text, file], then) {
+    const me = run; if (!file) return device(lang, text, then);
+    VOX.one(file, lang === 'ja' ? speed : 1, () => me === run && then(), () => me === run && (canSpeak() ? device(lang, text, then) : stop()));
+  }
+  function device(lang, text, then) {
     const me = run, u = now = new SpeechSynthesisUtterance(text), v = lang === 'ja' ? voice : koVoice();   // now — 붙들어 두지 않으면 끝났다는 신호가 안 올 때가 있다
     let over = false; const end = () => { if (over || me !== run) return; over = true; clearTimeout(timer); then(); };
     u.lang = lang === 'ja' ? 'ja-JP' : 'ko-KR'; if (v) u.voice = v; u.rate = lang === 'ja' ? .9 * speed : 1; u.onend = u.onerror = end;
@@ -28,7 +32,7 @@ function makeLIFE() {
     speechSynthesis.speak(u);
   }
   function start() {
-    if (!canSpeak() || !cur()) return;
+    if (!cur() || !cur().v && !canSpeak()) return;
     hush(); playing = true; paint(); const me = ++run, w = cur(), ps = parts(w);
     const go = i => {
       if (me !== run) return;
@@ -42,7 +46,7 @@ function makeLIFE() {
     };
     go(0);
   }
-  function stop() { run++; clearTimeout(timer); if (!playing) return; playing = false; window.speechSynthesis && speechSynthesis.cancel(); paint(); }
+  function stop() { run++; clearTimeout(timer); if (!playing) return; playing = false; VOX.stop(); window.speechSynthesis && speechSynthesis.cancel(); paint(); }
   function paint() { const b = $('#lifeplay'); if (b) { b.innerHTML = playing ? IC.pause : IC.play; b.setAttribute('aria-label', playing ? '멈추기' : '이어 듣기'); } }
 
   /* ── 화면 ── */
@@ -82,7 +86,7 @@ function makeLIFE() {
     },
     shut: () => sheet.close(),
     group(i) { sheet.close(); const was = playing; stop(); only = false; build(groups[i].words[0]); moved(); if (was) start(); },
-    voice() { const was = playing; stop(); both = !both; write('life.voice', both ? 'a' : 'b'); render(); if (both && canSpeak(true) && !koVoice()) toast('기기에 한국어 음성이 없어 일본어만 읽습니다'); if (was) start(); },
+    voice() { const was = playing; stop(); both = !both; write('life.voice', both ? 'a' : 'b'); render(); if (both && !cur()?.vk && canSpeak(true) && !koVoice()) toast('기기에 한국어 음성이 없어 일본어만 읽습니다'); if (was) start(); },
     speed() { const was = playing; stop(); speed = SPEED[(SPEED.indexOf(speed) + 1) % SPEED.length]; write('life.speed', speed); render(); if (was) start(); },
     hide() { hide = !hide; peek = ''; write('life.hide', hide); render(); },
     peek() { peek = cur().id; render(); },
@@ -91,5 +95,6 @@ function makeLIFE() {
     prev: () => go(-1), next: () => go(1), play: () => playing ? stop() : start()
   };
   function pick(k) { step = k; write('life.step', k); }
-  return { KIND, on, now: () => step, card, top, pick, stop, act: (v, id) => DO[v](id) };
+  const near = () => [0, 1, 2, 3].map(i => list[at + i]).filter(w => w?.v).flatMap(w => (both && w.vk ? 'wksl' : 'ws').split('').map(k => w.v + k));   // 곧 읽을 소리
+  return { KIND, on, near, now: () => step, card, top, pick, stop, act: (v, id) => DO[v](id) };
 }

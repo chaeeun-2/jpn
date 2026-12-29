@@ -16,6 +16,7 @@ const fs = require('fs'), vm = require('vm');
 const el = new Proxy(function () {}, { get: (t, k) => k === 'dataset' ? {} : k === 'classList' ? { add() {}, remove() {} } : () => {}, set: () => true });
 const c = { console, setTimeout, clearTimeout, scrollTo() {}, localStorage: { getItem: () => null, setItem() {} }, navigator: {}, location: { protocol: 'file:' },
   document: { querySelector: () => el, querySelectorAll: () => [], addEventListener() {}, createElement: () => el, body: el, documentElement: { dataset: {} }, hidden: false } };
+c.Audio = function () { return el; };
 c.makeILM = c.makeSTAT = c.makeLIFE = () => ({ on: () => false });   // 일무따 · 진도 화면은 여기서 쓰지 않는다
 c.window = c; vm.createContext(c);
 vm.runInContext(fs.readFileSync('words.js', 'utf8').replace(/,"alt":\[[^\]]*\]/g, '') + fs.readFileSync('app.js', 'utf8')

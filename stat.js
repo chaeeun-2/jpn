@@ -91,7 +91,7 @@ function makeSTAT() {
       <section class="card stats">${fold('ilm', '일무따 진도', '60과', () => ilm ? rings('lesson', ilm.lessons, ['단어', '문장'], selL, i => `${i}과`) + '<p class="meta">퀴즈에서 한 번에 맞혔거나 「외움」을 누른 것을 셉니다.</p>' : '<p class="meta">일무따 진도를 불러오는 중입니다.</p>')}</section>
       <section class="card stats">${fold('etc', '그 밖의 진도', '', () => `${row('생활표현', known('life', BOOKS.blank), WORDS.life.length, pct(known('life', BOOKS.blank), WORDS.life.length))}
         ${(shown('exam') ? grades('exam') : []).map(gr => { const all = WORDS.exam.filter(w => w.g.jlpt === gr).length, k = known('exam', BOOKS.blank, w => w.g.jlpt === gr); return row('시험필수 ' + gr, k, all, pct(k, all)); }).join('')}`)}</section>
-      <button class="modeswitch" data-act="exammode">${examMode ? '기초모드로 전환' : '시험모드로 전환'}</button>`;
+      <button class="modeswitch" data-act="exammode">${examMode ? '기초모드로 전환' : '시험모드로 전환'}</button><p class="credit">일본어 음성 VOICEVOX:No.7</p>`;
     place();
   }
   return { draw, act(v, id) { if (v === 'move') { back = Math.max(0, back + +id); sel = 0; } else if (v === 'fold') flip(shut, 'fold', id); else if (v === 'unit') selU = +id; else if (v === 'lesson') selL = +id; else sel = sel === +id ? 0 : +id; const y = scrollY; draw(); scrollTo(0, y); }, enter() { back = sel = 0; selU = selL = 0; } };

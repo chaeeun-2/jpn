@@ -167,7 +167,45 @@ function say(...parts) {
   }
 }
 let lifeStop = null;                                   // 생활표현 「듣기」가 이어 읽는 중이면 멈춘다(life.js)
-function hush() { lifeStop?.(); if (window.speechSynthesis) speechSynthesis.cancel(); }
+function hush() { lifeStop?.(); VOX.stop(); if (window.speechSynthesis) speechSynthesis.cancel(); }
+/* 미리 만든 소리 — voice/<v><종류>.m4a. 종류: w 단어 · s 예문 · q 답 자리를 「なになに」로 읽은 예문 · k 뜻 · l 예문 뜻(우리말) · r 음독/훈독.
+   scripts/voice.py 가 만들고, 이름(v)은 build.py 가 단어마다 적어 준다. 글이 바뀌면 이름도 바뀌므로 옛 소리가 나오지 않는다.
+   파일이 없거나 받지 못하면 기기 음성으로 읽는다. 곧 나올 단어는 미리 받아 기기에 남긴다(보관함 이름을 jpn- 으로 시작하면 앱을 고칠 때마다 지워진다) */
+const VOX = (() => {
+  const STORE = 'jpnword1', KEEP = 90, au = new Audio(), urls = new Map(), getting = new Map();
+  let run = 0, timer = 0, end = null;
+  const path = f => `voice/${f}.m4a`;
+  async function fetchOne(f) {
+    const c = window.caches ? await caches.open(STORE).catch(() => null) : null, hit = c && await c.match(path(f)).catch(() => null);
+    if (hit) return hit.blob();
+    const r = await fetch(path(f)); if (!r.ok) throw 0;
+    const copy = r.clone(), b = await r.blob(); c?.put(path(f), copy).catch(() => {}); return b;
+  }
+  function get(f) {
+    if (urls.has(f)) return Promise.resolve(urls.get(f));
+    if (!getting.has(f)) getting.set(f, fetchOne(f).then(b => {
+      const u = URL.createObjectURL(b); urls.set(f, u);
+      for (const [k, v] of urls) { if (urls.size <= KEEP) break; if (v !== au.src) { URL.revokeObjectURL(v); urls.delete(k); } }
+      return u;
+    }).finally(() => getting.delete(f)));
+    return getting.get(f);
+  }
+  au.addEventListener('ended', () => end?.());
+  /* 하나를 튼다. 누른 직후에 바로 틀어야 iPhone 이 막지 않으므로, 아직 받지 않은 소리는 받으면서 튼다 */
+  function one(f, rate, then, fail) {
+    const me = ++run; let tried = urls.has(f);
+    const go = src => { end = () => { if (me === run) { end = null; then?.(); } }; au.src = src; au.defaultPlaybackRate = au.playbackRate = rate;
+      au.play().catch(e => { if (me !== run || e.name === 'AbortError') return; if (tried || e.name === 'NotAllowedError') { end = null; return fail?.(); } tried = true; get(f).then(u => me === run && go(u), () => me === run && fail?.()); }); };
+    go(urls.get(f) || path(f)); if (!tried) get(f).catch(() => {});
+  }
+  function play(list, fail, rate = 1) {
+    hush(); const step = i => one(list[i], rate, () => { if (i + 1 < list.length) { const me = run; timer = setTimeout(() => me === run && step(i + 1), 250); } }, i ? null : fail);
+    step(0);
+  }
+  function stop() { run++; end = null; clearTimeout(timer); if (!au.paused) au.pause(); }
+  const near = list => { if (navigator.connection?.saveData) return; list.reduce((p, f) => p.then(() => get(f)).catch(() => {}), Promise.resolve()); };
+  return { one, play, stop, near };
+})();
 
 /* 예문을 앞 · 빈칸에 들어갈 말 · 뒤로 나눈다. {} 은 단어 그대로, {…} 은 활용한 모양 */
 function split(w) {
@@ -176,12 +214,12 @@ function split(w) {
 }
 /* 단어는 가나로 읽힌다 — 한자로 주면 中(なか)를 ちゅう 로 읽는 일이 생긴다 */
 const wordSound = w => w.w === 'は' ? 'わ' : kana(w.w);   // 조사 は 는 わ 로 읽는다
-const sayWord = w => say(wordSound(w));
+const sayWord = w => { const dev = () => say(wordSound(w)); w.v ? VOX.play([w.v + 'w'], dev) : dev(); };
 /* 빈칸 앞의 글. 단위는 앞의 숫자도 가나로 읽힌다 — 二重(ふたえ)를 にえ 로 읽는 일이 없게 */
 const before = (w, a) => plain(w.pos === '단위' ? a.replace(/\[[^\[\]|]+\|([^\[\]|]+)\]$/, '$1') : a);
 function saySentence(w, full) {
-  const [a, b, c] = split(w);
-  say(before(w, a) + (full ? kana(b) : 'なになに') + plain(c));
+  const [a, b, c] = split(w), dev = () => say(before(w, a) + (full ? kana(b) : 'なになに') + plain(c));
+  w.v ? VOX.play([w.v + (full ? 's' : 'q')], dev) : dev();
 }
 
 /* ── 카드 ── */
@@ -340,7 +378,7 @@ function answer(id) {
   }
   if (quiz) markDay();
   render(); $('.go')?.focus({ preventScroll: true });
-  if (window.speechSynthesis && (!pickVoice() || voice)) saySentence(w, true);   // 답을 고르면 문장 전체를 읽는다. 음성이 없는 기기에서는 조용히 넘어간다
+  if (w.v || window.speechSynthesis && (!pickVoice() || voice)) saySentence(w, true);   // 답을 고르면 문장 전체를 읽는다. 음성이 없는 기기에서는 조용히 넘어간다
 }
 function next() {
   const w = deck.shift(), moved = w && picked && level === 'joyo' && !reviewing() && !onlyMarks;   // 상용한자 퀴즈는 한 번씩만 묻는다. 건너뛴 것은 뒤로 간다
@@ -440,7 +478,7 @@ function learnHan(k, fromList) {
   hanNow = (hanAgain ? set[i + 1] : rest.find(g => !han.has(g.kanji)))?.kanji || '';
   if (!hanNow) hanAgain = false;
 }
-const sayHan = list => say(...list.map(s => s.replace(/[()～-]/g, '')));
+const sayHan = (g, k) => { const dev = () => say(...g[k].map(s => s.replace(/[()～-]/g, ''))), v = g['v' + k]; v ? VOX.play(v.map(x => x + 'r'), dev) : dev(); };
 /* 카드의 단어와 이야기는 card.js. 단어 하나 = [한자, 그 한자 묶음에서의 차례, 급수] 또는 [단어, 뜻, 급수]. 맨 뒤에 1 이 있으면 별표 */
 const cardOf = g => window.CARD?.[g.kanji] || { on: [], kun: [], w: [], sp: [], s: [] };
 const cardWord = ([a, b, n, s]) => { const w = typeof b === 'number' ? JPN.joyo.groups.find(g => g.kanji === a).words[b] : { w: a, ko: b }; return { w: w.w, ko: w.ko, star: n >= 4 || !!s || !!w.star }; };
@@ -597,7 +635,13 @@ function render() {
   if (view === 'stat') return STAT.draw();
   if (level === 'ilm') return ILM.draw();
   $('#main').innerHTML = view === 'card' ? cardView() : listView();
-  if (view === 'list') { $('#q').value = query; fillList(); }
+  if (view === 'list') { $('#q').value = query; fillList(); } else VOX.near(nearSounds());
+}
+/* 지금 화면과 바로 다음에 나올 소리 */
+function nearSounds() {
+  if (studying() || reviewing() && hanMode) { const g = JPN.joyo.groups.find(x => x.kanji === hanNow); return ['on', 'kun'].flatMap(k => g?.['v' + k] || []).map(v => v + 'r'); }
+  if (LIFE.on()) return LIFE.near();
+  return deck.slice(0, 6).filter(w => w.v).flatMap(w => [w.v + 's', w.v + 'w', w.v + 'q']);
 }
 /* 「상용한자」 · 「일무따」 · 「생활표현」 탭을 누르면 아래로 열리는 상자. 세 탭이 한 상자를 같이 쓴다 */
 let menuOf = '';                                       // 지금 상자를 연 탭
@@ -659,7 +703,7 @@ const ACT = {
     hush(); hanOpen = false; render(); scrollTo(0, 0);
   },
   revmore() { const l = revPlan(); l.more += REV_DAY; write('day.review', l); deal(); if (!dueIn(kind())) ACT.mode(kind() === 'read' ? 'blank' : 'read'); else { hanMode = false; write('hanmode', false); render(); } scrollTo(0, 0); },
-  sayhan(v, id) { const g = JPN.joyo.groups.find(x => x.kanji === id); if (g) sayHan(g[v]); },
+  sayhan(v, id) { const g = JPN.joyo.groups.find(x => x.kanji === id); if (g) sayHan(g, v); },
   units: openUnits, unitshut: () => unitSheet.close(),
   unit(v) { unitSheet.close(); lateOn = hanAgain = false; hanNow = ''; write('unit', +v); hush(); deal(); render(); scrollTo(0, 0); },
   theme() { const d = document.documentElement.dataset; d.theme = d.theme === 'dark' ? 'light' : 'dark'; write('theme', d.theme); paintTheme(); },
