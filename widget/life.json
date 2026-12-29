@@ -148,5 +148,185 @@
 "word": "なんだっけ？",
 "reading": "なんだっけ？",
 "meaning": "뭐였더라?"
+},
+{
+"word": "が",
+"reading": "が",
+"meaning": "~을, ~를 (좋아하다 · 싫어하다 · 잘하다 · 못하다 앞)"
+},
+{
+"word": "に",
+"reading": "に",
+"meaning": "~을, ~를 (만나다 앞)"
+},
+{
+"word": "ですが",
+"reading": "ですが",
+"meaning": "~입니다만, ~이지만 (정중한 말)"
+},
+{
+"word": "けど",
+"reading": "けど",
+"meaning": "~지만 (회화에서)"
+},
+{
+"word": "から",
+"reading": "から",
+"meaning": "~부터, ~에서"
+},
+{
+"word": "まで",
+"reading": "まで",
+"meaning": "~까지"
+},
+{
+"word": "より",
+"reading": "より",
+"meaning": "~보다"
+},
+{
+"word": "のほうが",
+"reading": "のほうが",
+"meaning": "~쪽이 더"
+},
+{
+"word": "と",
+"reading": "と",
+"meaning": "~와, ~과"
+},
+{
+"word": "こそ",
+"reading": "こそ",
+"meaning": "~야말로, 이번에는 꼭"
+},
+{
+"word": "なのに",
+"reading": "なのに",
+"meaning": "~인데도 (명사 뒤, 기대와 다를 때)"
+},
+{
+"word": "のに",
+"reading": "のに",
+"meaning": "~는데도 (동사 · い형용사 뒤, 기대와 다를 때)"
+},
+{
+"word": "だから",
+"reading": "だから",
+"meaning": "~라서, ~이니까 (명사 뒤)"
+},
+{
+"word": "なら",
+"reading": "なら",
+"meaning": "~라면"
+},
+{
+"word": "つもり",
+"reading": "つもり",
+"meaning": "~할 생각, ~할 작정"
+},
+{
+"word": "ところ",
+"reading": "ところ",
+"meaning": "막 ~하려는 참"
+},
+{
+"word": "まま",
+"reading": "まま",
+"meaning": "~한 채로"
+},
+{
+"word": "ように",
+"reading": "ように",
+"meaning": "~하도록, ~하게 (그런 상태가 되게)"
+},
+{
+"word": "ために",
+"reading": "ために",
+"meaning": "~하기 위해 (목적)"
+},
+{
+"word": "たびに",
+"reading": "たびに",
+"meaning": "~할 때마다"
+},
+{
+"word": "ゆっくり",
+"reading": "ゆっくり",
+"meaning": "푹, 천천히"
+},
+{
+"word": "はっきり",
+"reading": "はっきり",
+"meaning": "분명히, 또렷하게"
+},
+{
+"word": "すっかり",
+"reading": "すっかり",
+"meaning": "완전히, 싹"
+},
+{
+"word": "かぶる",
+"reading": "かぶる",
+"meaning": "모자를 쓰다"
+},
+{
+"word": "着る",
+"reading": "きる",
+"meaning": "윗옷이나 겉옷을 입다"
+},
+{
+"word": "はく",
+"reading": "はく",
+"meaning": "바지를 입다, 신발을 신다"
+},
+{
+"word": "かける",
+"reading": "かける",
+"meaning": "안경을 쓰다"
+},
+{
+"word": "あげる",
+"reading": "あげる",
+"meaning": "내가 남에게 주다"
+},
+{
+"word": "くれる",
+"reading": "くれる",
+"meaning": "남이 나에게 주다"
+},
+{
+"word": "もらう",
+"reading": "もらう",
+"meaning": "받다"
+},
+{
+"word": "会う",
+"reading": "あう",
+"meaning": "만나다 (앞에 に)"
+},
+{
+"word": "好きになる",
+"reading": "すきになる",
+"meaning": "좋아지다"
+},
+{
+"word": "好きだ",
+"reading": "すきだ",
+"meaning": "좋아하다"
+},
+{
+"word": "嫌いだ",
+"reading": "きらいだ",
+"meaning": "싫어하다"
+},
+{
+"word": "上手だ",
+"reading": "じょうずだ",
+"meaning": "잘하다, 능숙하다"
+},
+{
+"word": "下手だ",
+"reading": "へただ",
+"meaning": "못하다, 서투르다"
 }
 ]
