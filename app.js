@@ -436,15 +436,17 @@ const cardWord = ([a, b, n, s]) => { const w = typeof b === 'number' ? JPN.joyo.
 const brief = s => s.replace(/\([^)]*\)/g, '').split(/[,;]/)[0].trim() || s;
 /* 읽기 옆의 필수 단어 둘 — 한 줄에 나란히 */
 const eg = (g, k) => cardOf(g)[k]?.length ? `<p class="eg">${cardOf(g)[k].map(cardWord).map(w => `<span><b lang="ja">${ruby(w.w)}</b>${brief(w.ko)}</span>`).join('')}</p>` : '';
-/* 단어 · 특이한 읽기 · 유래 · 이름 · 지명 · 표현 · 구별은 닫아 두고, 누른 것만 편다. 다른 한자로 가면 다시 닫힌다 */
+/* 「더 많은 단어」와 「재밌는 이야기」는 닫아 두고, 누른 것만 편다. 다른 한자로 가면 다시 닫힌다 */
 let told = { k: '', on: [] };
-const TALES = ['단어', '읽기', '유래', '이름', '지명', '표현', '구별'], taleName = t => t === '읽기' ? '특이한 읽기' : t;
+const TALES = { word: '더 많은 단어', story: '재밌는 이야기' }, STORY_ORDER = ['유래', '이름', '지명', '표현', '읽기', '구별'];
 function tales(g) {
   const c = cardOf(g), words = l => `<ul class="wl">${l.map(cardWord).map(w => `<li><i>${w.star ? '⭐' : ''}</i><b lang="ja">${ruby(w.w)}</b><span>${w.ko}</span></li>`).join('')}</ul>`;
-  const say = t => (c.s || []).filter(x => x[0] === t).map(([, w, s]) => `<div class="tale"><b lang="ja">${ruby(w)}</b><p>${ruby(s)}</p></div>`).join('');
-  const body = t => t === '단어' ? c.w.map(([ty, r, l]) => `<h4 class="${typeCls[ty]}"><span lang="ja">${r}</span>${/ん$/.test(r) ? '으로' : '로'} 읽는 단어</h4>${words(l)}`).join('') : (t === '읽기' && c.sp.length ? words(c.sp) : '') + say(t);
-  const has = TALES.map(t => [t, body(t)]).filter(x => x[1]), on = told.k === g.kanji ? told.on : [];
-  return has.length ? `<div class="talebar">${has.map(([t]) => `<button class="pill" data-act="tale" data-v="${t}" data-id="${g.kanji}" aria-expanded="${on.includes(t)}">${taleName(t)}</button>`).join('')}</div>${has.filter(([t]) => on.includes(t)).map(([t, h]) => `<section class="tales"><h3>${taleName(t)}</h3>${h}</section>`).join('')}` : '';
+  const body = {
+    word: c.w.map(([ty, r, l]) => `<h4 class="${typeCls[ty]}"><span lang="ja">${r}</span>${/ん$/.test(r) ? '으로' : '로'} 읽는 단어</h4>${words(l)}`).join('') + (c.sp.length ? `<h4 class="t-ex">특이하게 읽는 단어</h4>${words(c.sp)}` : ''),
+    story: STORY_ORDER.flatMap(t => (c.s || []).filter(x => x[0] === t)).map(([t, w, s]) => `<div class="tale"><b lang="ja">${ruby(w)}</b> <small>${t}</small><p>${ruby(s)}</p></div>`).join('')
+  };
+  const has = Object.keys(TALES).filter(t => body[t]), on = told.k === g.kanji ? told.on : [];
+  return has.length ? `<div class="talebar">${has.map(t => `<button data-act="tale" data-v="${t}" data-id="${g.kanji}" aria-expanded="${on.includes(t)}">${TALES[t]}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg></button>`).join('')}</div>${has.filter(t => on.includes(t)).map(t => `<section class="tales">${body[t]}</section>`).join('')}` : '';
 }
 function yomi(g) {
   const line = (k, name, cls) => g[k]?.length ? `<div class="yomi"><span class="${cls}">${name}</span><p lang="ja">${g[k].map(x => `<span>${x.replace(/\((.*?)\)/g, '<i>$1</i>')}</span>`).join('')}</p>${eg(g, k)}<button class="icon" data-act="sayhan" data-v="${k}" data-id="${g.kanji}" aria-label="${name} 듣기">${ICON.sound}</button></div>` : '';

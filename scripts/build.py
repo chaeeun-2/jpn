@@ -68,12 +68,6 @@ def load():
                 seen.add(w["id"])
         out[lv] = {"name": name, "groups": groups}
     # 읽기 퀴즈에서 틀린 보기로 내면 안 되는 읽기 — scripts/alt_readings.py 가 만든다
-    top = json.loads((ROOT / "data" / "top.json").read_text(encoding="utf-8"))   # 학습 카드의 대표 단어 — scripts/top_words.py 가 만든다
-    for g in out["joyo"]["groups"]:
-        at = {w["w"]: i for i, w in enumerate(g["words"])}
-        g["top"] = {k: [at[w] for w in ws if w in at] for k, ws in top.get(g["kanji"], {}).items()}
-        if not g["top"]:
-            print(f"알림: {g['kanji']} 의 대표 단어가 없음 — scripts/top_words.py 를 돌릴 것")
     alt = json.loads((ROOT / "data" / "alt.json").read_text(encoding="utf-8"))
     for lv in out.values():
         for g in lv["groups"]:
