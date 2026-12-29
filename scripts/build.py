@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LEVELS = [("joyo", "상용한자"), ("life", "생활표현"), ("exam", "시험필수")]
-APP = ["index.html", "style.css", "app.js", "ilmquiz.js", "ilm.js", "stat.js", "ilmutta/book.json"]
+APP = ["index.html", "style.css", "app.js", "ilmquiz.js", "ilm.js", "stat.js", "story.js", "ilmutta/book.json"]
 RUBY = re.compile(r"\[([^\[\]|{}]+)\|([ぁ-ゖー]+)\]")
 KANJI = re.compile(r"[\u3400-\u9fff々]")
 TYPES = {"음", "훈", "예외", ""}
@@ -83,6 +83,25 @@ def load():
     return out, errs
 
 
+TAGS = {"유래", "이름", "지명", "표현", "읽기", "구별"}
+
+
+def load_story(groups):
+    """data/story.txt — 학습 카드의 이야기. 한 줄 = 「한자 종류 단어 = 설명」"""
+    errs, out, known = [], {}, {g["kanji"] for g in groups}
+    for i, line in enumerate((ROOT / "data" / "story.txt").read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip() or line.startswith("#"):
+            continue
+        m = re.fullmatch(r"(\S) (\S+) (.+?) = (.+)", line)
+        if not m or m[1] not in known or m[2] not in TAGS:
+            errs.append(f"story.txt {i}번째 줄: 형식이 틀림 — {line[:40]}")
+            continue
+        if re.search(r"[\[\]|]", RUBY.sub("", m[3] + m[4])):
+            errs.append(f"story.txt {i}번째 줄: 읽기 표시 형식이 틀림 — {line[:40]}")
+        out.setdefault(m[1], []).append([m[2], m[3], m[4]])
+    return out, errs
+
+
 SW = """/* 자동 생성 — scripts/build.py. 직접 고치지 말 것. */
 const V = 'jpn-%s';
 const SHELL = %s;
@@ -112,11 +131,16 @@ self.addEventListener('fetch', e => {
 
 def main():
     data, errs = load()
+    story, more = load_story(data["joyo"]["groups"])
+    errs += more
     if errs:
         sys.exit("틀린 곳 %d개\n- %s" % (len(errs), "\n- ".join(errs)))
     js = "/* 자동 생성 — scripts/build.py. 직접 고치지 말 것. */\nwindow.JPN = " \
          + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n"
     (ROOT / "words.js").write_text(js, encoding="utf-8")
+    (ROOT / "story.js").write_text("/* 자동 생성 — data/story.txt 를 고치고 scripts/build.py. */\nwindow.STORY = {\n"
+        + ",\n".join(f"{json.dumps(k, ensure_ascii=False)}:{json.dumps(v, ensure_ascii=False, separators=(',', ':'))}" for k, v in story.items())
+        + "\n};\n", encoding="utf-8")
     # 홈 화면 위젯(클로드 위젯 등)이 읽는 작은 파일 — 단어 · 읽기 · 뜻만
     (ROOT / "widget").mkdir(exist_ok=True)
     for lv, _ in LEVELS:

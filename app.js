@@ -432,9 +432,11 @@ function learnHan(k, fromList) {
 const sayHan = list => say(...list.map(s => s.replace(/[()～-]/g, '')));
 /* 그 읽기로 가장 많이 쓰는 단어 둘까지와 뜻. 고르는 일은 scripts/top_words.py 가 한다 */
 const eg = (g, k) => g.top?.[k]?.length ? `<ul class="eg">${g.top[k].map(i => g.words[i]).map(w => `<li><b lang="ja">${ruby(w.w)}</b><span>${w.ko}</span></li>`).join('')}</ul>` : '';
+/* 유래 · 이름 · 지명 같은 짧은 이야기. 글은 data/story.txt */
+const tales = k => window.STORY?.[k] ? `<div class="tales">${STORY[k].map(([t, w, s]) => `<div><p><span>${t}</span><b lang="ja">${ruby(w)}</b></p><p>${ruby(s)}</p></div>`).join('')}</div>` : '';
 function yomi(g) {
   const line = (k, name, cls) => g[k]?.length ? `<div class="yomi"><span class="${cls}">${name}</span><p lang="ja">${g[k].map(x => `<span>${x.replace(/\((.*?)\)/g, '<i>$1</i>')}</span>`).join('')}</p>${eg(g, k)}<button class="icon" data-act="sayhan" data-v="${k}" data-id="${g.kanji}" aria-label="${name} 듣기">${ICON.sound}</button></div>` : '';
-  return line('on', '음독', 't-on') + line('kun', '훈독', 't-kun');
+  return line('on', '음독', 't-on') + line('kun', '훈독', 't-kun') + tales(g.kanji);
 }
 /* 상용한자 화면의 맨 위 — 왼쪽은 하루 목표에 견준 오늘 개수(넘으면 무지개, 계속 센다), 오른쪽은 지금 보는 unit 에서 외운 개수 */
 const STEP = { study: '학습', quiz: '퀴즈', review: '복습' };
@@ -603,9 +605,9 @@ const ACT = {
     shutMenu(); if (level !== 'joyo') { ILM.stop(); ILM.enter(); level = 'joyo'; write('level', level); query = ''; }
     if (view !== 'card') { if (view === 'list') ILM.toView('card'); view = 'card'; write('view', view); }
     step = v; write('step', v); if (v === 'review') onlyMarks = false; hanAgain = lateOn = false; hush(); if (v !== 'study') deal(); render(); scrollTo(0, 0); },
-  han(v, id) { hush(); learnHan(id); render(); },
+  han(v, id) { const off = han.has(id); hush(); learnHan(id); render(); if (!off) scrollTo(0, 0); },
   hanlist(v, id) { learnHan(id, true); fillList(); },    // 리스트에서 한자의 외움을 켜고 끈다
-  hanmove(v) { const s = studySet(), i = s.findIndex(g => g.kanji === hanNow); hanNow = s[(i + +v + s.length) % s.length].kanji; hush(); render(); },
+  hanmove(v) { const s = studySet(), i = s.findIndex(g => g.kanji === hanNow); hanNow = s[(i + +v + s.length) % s.length].kanji; hush(); render(); scrollTo(0, 0); },
   hanagain() {                                         // 오늘 분량이면 그 한자가 든 unit 에서 지금까지 학습한 한자 전부
     const us = new Set(studySet().map(g => g.unit)); againSet = unit() ? studySet() : JPN.joyo.groups.filter(g => us.has(g.unit) && han.has(g.kanji));
     hanAgain = true; hanNow = ''; render(); scrollTo(0, 0);

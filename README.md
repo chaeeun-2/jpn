@@ -13,7 +13,8 @@
 2. `python3 scripts/build.py` — 형식을 검사하고 `words.js` · `sw.js` · `widget/*.json`(홈 화면 위젯이 읽는 단어 파일. 위젯 코드는 `widget/scriptable.js`)을 만든다.
 3. `python3 scripts/alt_readings.py` 를 돌린 뒤 `build.py` 를 한 번 더 돌린다. 읽기 퀴즈의 틀린 보기 가운데 실제로 맞는 읽기를 사전에서 찾아 `data/alt.json` 에 적는다. node 와 `pip install fugashi unidic-lite` 가 필요하다(임시 가상환경이면 된다).
 4. 상용한자를 더했으면 `python3 scripts/top_words.py` 를 돌리고 `build.py` 를 한 번 더 돌린다. 학습 카드의 음독 · 훈독 아래에 보여 줄 대표 단어(가장 많이 쓰는 것 둘까지)를 `data/top.json` 에 적는다. `pip install 'wordfreq[mecab]'` 가 필요하다.
-5. 커밋하고 push 한다. 1~2분 뒤 반영된다.
+5. 상용한자를 더했으면 `data/story.txt` 에 유래 · 이름 · 지명 · 표현 이야기를 한자마다 한 줄 이상 적는다. 학습 카드의 음독 · 훈독 아래에 나온다. 확실하지 않은 유래는 「설」이라고 쓴다. `build.py` 가 `story.js` 로 만든다.
+6. 커밋하고 push 한다. 1~2분 뒤 반영된다.
 
 이 저장소는 공개다.
 - 캡처 · PDF 원본은 올리지 않는다.
