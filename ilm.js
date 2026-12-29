@@ -246,7 +246,7 @@ function makeILM() {
     if (quiz) return quizCard();
     const it = cur();
     const bar = `<div class="bar">${title()}<span class="gap"></span>${todayTag()}${btn('only', only, '책갈피만')}</div>
-      <div class="gauge"><i style="width:${Math.min(100, todayIds().length / DAILY * 100)}%"></i></div>
+      <div class="gauge ${todayIds().length > DAILY ? 'over' : ''}"><i style="width:${Math.min(100, todayIds().length / DAILY * 100)}%"></i></div>
       <div class="bar">${picker(it ? it.l.no : 1)}</div>
       <div class="bar">${voiceBtn()}${btn('speed', speed !== 1, speed + '배', 'aria-label="빠르기 바꾸기"')}${btn('hide', hide, '뜻 가리기')}<span class="gap"></span><button class="pill" id="ilmsave" data-act="ilm" data-v="save"></button></div>`;
     if (!it) return bar + '<div class="empty"><h2>책갈피한 문장이 없습니다</h2><p>카드 오른쪽 위 책갈피를 누르면 여기에 모입니다.</p><button class="pill" data-act="ilm" data-v="only">전체로 듣기</button></div>';

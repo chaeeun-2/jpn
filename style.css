@@ -213,8 +213,10 @@ p.more{text-align:center;padding:14px}
 
 /* 상용한자 학습 */
 .study{text-align:center;padding:12px 16px 20px} .study .meta{text-align:left}
-.hanja{font:min(46vw,190px)/1.15 var(--mincho)} .study h2{font-size:26px;margin:2px 0 14px}
+.hanja{font:min(33vw,140px)/1.15 var(--mincho)} .study h2{font-size:24px;margin:0 0 10px}
+.study+.deck{position:sticky;bottom:calc(46px + env(safe-area-inset-bottom));margin-top:0;padding:10px 0;background:var(--bg)}   /* 내용이 길어도 「외움」이 늘 보이게 */
 .yomi{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);text-align:left} .yomi>span{flex:none;font-size:13px;font-weight:700}
+.yomi{flex-wrap:wrap} .yomi .icon{order:1} .eg{order:2;flex:0 0 100%;list-style:none;margin:0;padding:0 0 4px 36px;display:grid;gap:4px} .eg li{display:flex;align-items:baseline;gap:10px} .eg b{flex:none;font-size:18px;font-weight:500} .eg span{min-width:0;font-size:14px;color:var(--sub)}
 .yomi p{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:2px 16px;font-size:21px} .yomi p i{font-style:normal;color:var(--sub)}
 .deck .hango{flex:1;margin:0 10px;min-height:54px;border-radius:12px;font-size:17px;background:var(--card)}
 .hanlist{font-size:28px;letter-spacing:4px}
