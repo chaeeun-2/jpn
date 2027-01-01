@@ -3,7 +3,7 @@
    하루 기록 log = { 날: { han: 학습한 한자, 단계(joyo · joyoR · life · exam …): 퀴즈에서 푼 단어(틀려도 셈), ilmk · lifek: 일무따 · 생활표현에서 「외움」 한 것, ilm: 푼 퀴즈, rev: 복습, joyoAll: 그날 분량(학습 · 빈칸 · 읽기)을 마침, heard: 들은 문장 } } */
 function makeSTAT() {
   const DAILY = 3, sum = (d, ...ks) => ks.reduce((n, k) => n + (d[k] || 0), 0);
-  const UNIT_ALL = Math.max(30, ...Object.keys(UNITS));     // 책은 모두 30 unit. 아직 자료가 없는 unit 은 흐린 칸으로 둔다
+  const UNIT_ALL = Math.max(26, ...Object.keys(UNITS));     // 책은 모두 26 unit(1,026자). 아직 자료가 없는 unit 은 흐린 칸으로 둔다
   let back = 0, sel = 0, selU = 0, selL = 0;         // sel = 말풍선을 띄운 날(없으면 0). selU · selL = 고른 칸. 0 이면 아직 다 못 외운 첫 칸
   const dateOf = d => new Date(d * 864e5), name = d => { const t = dateOf(d); return `${t.getUTCMonth() + 1}월 ${t.getUTCDate()}일 ${'일월화수목금토'[t.getUTCDay()]}요일`; };
   const solved = d => LEVELS.reduce((n, l) => n + sum(d, l, l + 'R'), sum(d, 'han', 'ilmk', 'lifek', 'ilm', 'rev'));
