@@ -137,6 +137,8 @@ def load_story(groups):
             continue
         if re.search(r"[\[\]|]", RUBY.sub("", m[3] + m[4])):
             errs.append(f"story.txt {i}번째 줄: 읽기 표시 형식이 틀림 — {line[:40]}")
+        if any(s[:2] == [m[2], m[3]] for s in out.get(m[1], [])):
+            errs.append(f"story.txt {i}번째 줄: 같은 이야기가 두 번 들어감 — {line[:40]}")
         out.setdefault(m[1], []).append([m[2], m[3], m[4]])
     return out, errs
 
