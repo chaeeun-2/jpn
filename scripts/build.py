@@ -33,6 +33,23 @@ def voice_name(key):
     return hashlib.sha1((VOICE + key).encode()).hexdigest()[:10]
 
 
+def card_stars(card):
+    """학습 카드의 별표 단어 가운데 상용한자 묶음에 없는 것(급수 N5 · N4 이거나 별표를 단 것). 앱의 cardWord 와 같은 기준이다."""
+    return [r for c in card.values() for l in [*(x[2] for x in c["w"]), c["sp"]] for r in l if isinstance(r[1], str) and (r[2] >= 4 or len(r) > 3 and r[3])]
+
+
+def add_card_voice(card):
+    have, lack = {f.stem for f in (ROOT / "voice").glob("*.m4a")}, set()
+    for r in card_stars(card):
+        v = voice_name("c|" + r[0])
+        if v + "w" in have:
+            r[:] = [*r, 0][:4] + [v]                     # [단어, 뜻, 급수, 별표, 소리]
+        else:
+            lack.add(r[0])
+    if lack:
+        print(f"알림: 소리 파일이 없는 별표 단어 {len(lack)}개 — scripts/voice.py 를 돌릴 것")
+
+
 def add_voice(data):
     """소리가 다 있는 단어에만 파일 이름(v)을 적는다. 없는 단어는 앱이 기기 음성으로 읽는다."""
     have, lack = {f.stem for f in (ROOT / "voice").glob("*.m4a")}, 0
@@ -164,6 +181,7 @@ def main():
     # 학습 카드 — 읽기별 단어(data/card.json, scripts/card_words.py 가 만든다)와 이야기를 한 파일로
     card = json.loads((ROOT / "data" / "card.json").read_text(encoding="utf-8"))
     words = {g["kanji"]: g["words"] for g in data["joyo"]["groups"]}
+    add_card_voice(card)
     for k, v in story.items():
         told = {plain(w) for _, w, _ in v}
         card.setdefault(k, {"w": [], "sp": [], "on": [], "kun": []})

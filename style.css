@@ -97,6 +97,8 @@ rt{font-size:11px;color:var(--sub);font-weight:400;user-select:none;-webkit-user
 .meta{font-size:14px;color:var(--sub)}
 .t-on{color:var(--on)} .t-kun{color:var(--kun)} .t-ex{color:var(--red)}
 .go{position:sticky;bottom:calc(54px + env(safe-area-inset-bottom));flex:none;width:100%;min-height:54px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;font-size:17px}
+.turn{display:flex;align-items:center;gap:4px;margin:0 -8px} .turn .go{position:static;flex:1;width:auto} .turn .icon{width:48px;height:54px;color:var(--ink)} .turn .icon svg{width:26px;height:26px} .turn .icon:disabled{opacity:.25}
+.turn.on{position:sticky;bottom:calc(54px + env(safe-area-inset-bottom));background:var(--bg)}
 .go.quiet{position:static;background:transparent;color:var(--sub);border:1px solid var(--line);font-weight:400}
 .empty{margin:auto;text-align:center;padding:40px 16px;display:grid;gap:14px;justify-items:center}
 .empty .ends{justify-self:stretch;display:flex;align-items:center} .ends .gap{flex:1} .ends button{display:flex;align-items:center;gap:5px;min-height:44px;font-size:15px;color:var(--sub);white-space:nowrap} .ends button:active{color:var(--ink)} .ends svg{width:18px;height:18px}
@@ -234,3 +236,7 @@ p.more{text-align:center;padding:14px}
 .life .ask{text-align:left} .card.life{min-height:336px;display:flex;flex-direction:column;text-align:center} .life .expr{font-size:36px;line-height:1.9;font-weight:600} .life .mean{font-size:18px;font-weight:700}
 .life .veil{align-self:center;margin:2px 0} .life .exam{margin-top:auto;padding-top:8px;text-align:left} .life .mean~.exam{border-top:1px solid var(--line)} .life .sent{font-size:22px} .life .sent b{border-bottom:2px solid var(--grid)} .life .row{min-height:48px}
 .credit{margin:10px 0 0;text-align:center;font-size:12px;color:var(--sub)}
+/* 상용한자 퀴즈의 문장 리스트 · 별표 단어 소리 */
+.lines .item .sent{display:block;font-size:19px} .lines .sent b{border-bottom:2px solid var(--red);font-weight:600} .lines .open{padding:6px 0}
+.player{position:sticky;bottom:calc(44px + env(safe-area-inset-bottom));margin-top:0;padding:8px 0;background:var(--bg)} .player .meta,.player .side{width:72px} .player .big{width:60px;height:60px}
+.wl .icon{margin:-4px -8px -4px auto;align-self:center;width:40px;height:40px}

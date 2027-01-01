@@ -26,7 +26,7 @@ import wave
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from build import LEVELS, ROOT, RUBY, plain, reading, voice_name
+from build import LEVELS, ROOT, RUBY, card_stars, plain, reading, voice_name
 
 APIS = os.environ.get("VOICEVOX", "http://127.0.0.1:50021").split(",")   # 엔진을 여러 개 켜면 , 로 이어 적는다. 그만큼 빨라진다
 SPEAKER, SPEED = 30, 0.9
@@ -100,6 +100,8 @@ def jobs():
             for k in ("on", "kun"):
                 for r in g.get(k, []):
                     out.append((voice_name(f"r|{g['kanji']}|{r}") + "r", re.sub("[()～-]", "", r), fixed.get(f"r|{g['kanji']}|{r}", {}).get("r"), f"r|{g['kanji']}|{r}"))
+    for t in dict.fromkeys(r[0] for r in card_stars(json.loads((ROOT / "data" / "card.json").read_text(encoding="utf-8")))):
+        out.append((voice_name("c|" + t) + "w", t.replace("～", ""), fixed.get("c|" + t, {}).get("w"), "c|" + t))
     return out
 
 

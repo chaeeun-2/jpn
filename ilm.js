@@ -47,7 +47,8 @@ function makeILM() {
   /* ── 퀴즈 ── 문제는 ilmquiz.js 가 만든다. 틀린 문제는 이 판 끝에 다시 나오고 「틀린 문제」에 남는다 */
   const QT = { mix: '섞어서', blank: '빈칸', mean: '뜻 고르기', word: '단어 고르기', hear: '듣기' };
   let Q = null, quiz = !!read('ilm.quiz', false), qt = QT[read('ilm.qt', 'mix')] ? read('ilm.qt', 'mix') : 'mix', range = read('ilm.range', 1);
-  let queue = [], q = null, picked = null, total = 0, right = 0, first = 0, wrong = [];
+  let queue = [], item = null, trail = [], ahead = [], q = null, picked = null,   // item = 지금 문제, trail · ahead = < > 로 오가는 지나온 문제
+     total = 0, right = 0, first = 0, wrong = [];
   const miss = new Set(read('ilm.miss', []));
   const RANGE = { miss: ['틀린 문제', () => ALL.filter(it => miss.has(it.id))], marks: ['책갈피한 것', () => ALL.filter(it => marks.has(it.id))], all: ['60과 전체', () => ALL] };
   const ROUND = 20, solved = () => read('log', {})[today()]?.ilm || 0;     // 한 판 20문제. 퀴즈에는 하루 분량이 없다
@@ -63,13 +64,25 @@ function makeILM() {
   const okd = new Set(read('ilm.ok', []));               // 한 번에 맞힌 것 — 진도에 세고, 다음 문제에서 뒤로 미룬다
   const inRange = () => RANGE[range] ? RANGE[range][1]() : LS[range - 1].items;
   function deal(list) {
-    queue = list || Q.round(inRange(), qt, ROUND, okd).map(([it, t]) => ({ it, t })); total = queue.length; right = first = 0; wrong = []; ask();
+    queue = list || Q.round(inRange(), qt, ROUND, okd).map(([it, t]) => ({ it, t })); total = queue.length; right = first = 0; wrong = []; trail = []; ahead = []; ask();
   }
-  function ask() { const n = queue[0]; picked = null; q = n ? Object.assign(Q.make(n.it, n.t), { again: n.again }) : null; }
+  function ask() { const n = item = queue.shift() || null; picked = null; q = n ? Object.assign(Q.make(n.it, n.t), { again: n.again }) : null; }
+  function show(t) { item = t.item; q = t.q; picked = t.picked; }
+  function turn(d) {
+    if (d < 0 && !trail.length) return;
+    const me = q && { item, q, picked };
+    if (d < 0) { if (me) ahead.unshift(me); show(trail.pop()); }
+    else {
+      if (me) trail.push(me);
+      if (!ahead.length && !queue.length) { ahead = trail.filter(t => !t.picked); trail = trail.filter(t => t.picked); }   // 끝까지 가면 건너뛴 문제가 다시 나온다
+      ahead.length ? show(ahead.shift()) : ask();
+    }
+    draw(); scrollTo(0, 0); hear();
+  }
   const hear = () => { if (quiz && q?.type === 'hear' && !picked) start(q.it, true); };   // 누른 직후에만 부른다 — 저절로 소리가 나지 않게
   function choose(id) {
     if (picked || !q) return;
-    picked = id; const n = queue.shift();
+    picked = id; const n = item;
     if (!n.again) { right++; track('ilm'); }               // 틀려도 푼 것으로 센다. 다시 나온 문제는 또 세지 않는다
     if (id === Q.answer(q)) { if (!n.again) { first++; miss.delete(n.it.id); okd.add(n.it.id); } }
     else { if (!n.again) wrong.push({ it: n.it, t: n.t }); miss.add(n.it.id); okd.delete(n.it.id); queue.push({ ...n, again: true }); }
@@ -101,7 +114,7 @@ function makeILM() {
   }
   function keepNear() {                                  // 다음 과 소리를 미리 받아 둔다 — 화면이 꺼진 채로도 끊기지 않게
     const asking = quiz && view === 'card', it = asking ? q?.it : cur(); if (!it) return;
-    const want = [file(it)], n = asking ? queue.find(x => x.it !== it)?.it : list.slice(at).find(x => x.l !== it.l); if (n) want.push(file(n));
+    const want = [file(it)], n = asking ? [...ahead.map(t => t.item), ...queue].find(x => x.it !== it)?.it : list.slice(at).find(x => x.l !== it.l); if (n) want.push(file(n));
     want.forEach(f => ready(f).catch(() => {}));
     for (const [f, u] of urls) if (!want.includes(f) && f !== src) { URL.revokeObjectURL(u); urls.delete(f); }
   }
@@ -157,7 +170,7 @@ function makeILM() {
     navigator.mediaSession.metadata = new MediaMetadata({ title: plain(it.j), artist: it.m, album: `일무따 ${it.l.no}과`, artwork: [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }] });
     navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
   }
-  if ('mediaSession' in navigator) for (const [k, fn] of [['play', () => quiz && view === 'card' ? q && (picked || q.type === 'hear') && start(q.it, true) : cur() && start(cur())], ['pause', () => stop()], ['previoustrack', () => go(-1)], ['nexttrack', () => go(1)]])
+  if ('mediaSession' in navigator) for (const [k, fn] of [['play', () => quizList() ? LINE.start() : quiz && view === 'card' ? q && (picked || q.type === 'hear') && start(q.it, true) : cur() && start(cur())], ['pause', () => { LINE.stop(); stop(); }], ['previoustrack', () => quizList() ? LINE.move(-1) : go(-1)], ['nexttrack', () => quizList() ? LINE.move(1) : go(1)]])
     try { navigator.mediaSession.setActionHandler(k, fn); } catch {}
 
   function moved() { write('ilm.pos', cur()?.id || ''); keepNear(); if (level === 'ilm' && view === 'card') render(); else paintRow(); }
@@ -227,7 +240,8 @@ function makeILM() {
       : end('낼 수 있는 문제가 없습니다', '이 범위에는 이 종류의 문제가 없습니다.', '<button class="pill" data-act="ilm" data-v="qt" data-id="mix">섞어서 풀기</button>');
     if (!q) return end(`${total}문제를 마쳤습니다`, `한 번에 맞힌 문제는 ${first}개, 틀린 문제는 ${wrong.length}개입니다.`,
       `${wrong.length ? '<button class="go more" data-act="ilm" data-v="redo">틀린 문제만 다시</button><button class="pill" data-act="ilm" data-v="again">새 문제로 한 판 더</button>' : '<button class="go more" data-act="ilm" data-v="again">새 문제로 한 판 더</button>'}
-       ${LS[range] && !RANGE[range] ? `<button class="pill" data-act="ilm" data-v="lesson" data-id="${range + 1}">${range + 1}과 풀기</button>` : ''}`);
+       ${LS[range] && !RANGE[range] ? `<button class="pill" data-act="ilm" data-v="lesson" data-id="${range + 1}">${range + 1}과 풀기</button>` : ''}
+       ${trail.length ? `<div class="ends"><button data-act="ilm" data-v="qprev">${arrow('M19 12H5M11 6l-6 6 6 6')}앞 문제 보기</button></div>` : ''}`);
     const it = q.it, key = Q.answer(q), ok = picked === key, w = q.w;
     const ASK = { blank: '빈칸에 들어갈 말', mean: '이 단어의 뜻', word: '이 뜻의 단어', hear: '듣고 뜻 고르기' };
     const body = q.type === 'blank' ? `<p class="sent" lang="ja">${ruby(q.cut[0])}${picked ? `<span class="hit ${ok ? 'ok' : 'no'}">${ruby(q.cut[1])}</span>` : '<span class="cells" role="img" aria-label="빈칸"><i></i><i></i><i></i></span>'}${ruby(q.cut[2])}</p>
@@ -240,7 +254,7 @@ function makeILM() {
     return bar + `<section class="card quiz"><div class="top"><span class="ask"><small>${ASK[q.type]}${RANGE[range] ? ` · ${it.l.no}과` : ''}</small> ${q.again && !picked ? '<span class="tag">다시</span>' : ''}</span>${mk(it)}</div>${body}${tail}</section>
       <div class="opts ${q.long ? 'long' : ''} ${q.opts[0].ko ? 'ko' : ''}">${q.opts.map(o => `<button data-act="ilm" data-v="choose" data-id="${o.id}" ${picked ? 'disabled' : ''} class="${picked ? (o.id === key ? 'right' : o.id === picked ? 'wrong' : '') : ''}">
         <span ${o.ja ? 'lang="ja"' : ''}>${o.ja ? ruby(o.ja) : o.ko}</span>${picked ? `<small ${o.ja ? '' : 'lang="ja"'}>${o.ja ? o.sub : plain(o.sub)}</small>` : ''}</button>`).join('')}</div>
-      <button class="go ${picked ? '' : 'quiet'}" data-act="ilm" data-v="qnext">${picked ? '다음' : '건너뛰기'}</button>`;
+      ${turnBar(picked, trail.length, 'data-act="ilm" data-v="qprev"', 'data-act="ilm" data-v="qnext"')}`;
   }
 
   function card() {
@@ -323,7 +337,7 @@ function makeILM() {
     },
     qt(k) { stop(); qt = k; write('ilm.qt', k); deal(); draw(); hear(); },
     choose, redo() { deal(wrong); draw(); hear(); }, again() { deal(); draw(); hear(); },
-    qnext() { stop(); if (!picked && queue.length > 1) queue.push(queue.shift()); ask(); draw(); scrollTo(0, 0); hear(); },
+    qnext() { stop(); turn(1); }, qprev() { stop(); turn(-1); },
     sheet: openSheet, shut: () => sheet.close(), lesson: toLesson,
     kind(k) { if (view === 'card' || quiz) stop(); quiz = false; write('ilm.quiz', false); kind = k; write('ilm.kind', k); build(); draw(); },
     only() { stop(); only = !only; build(); draw(); },
