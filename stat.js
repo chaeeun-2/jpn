@@ -7,11 +7,14 @@ function makeSTAT() {
   let back = 0, sel = 0, selU = 0, selL = 0;         // sel = 말풍선을 띄운 날(없으면 0). selU · selL = 고른 칸. 0 이면 아직 다 못 외운 첫 칸
   const dateOf = d => new Date(d * 864e5), name = d => { const t = dateOf(d); return `${t.getUTCMonth() + 1}월 ${t.getUTCDate()}일 ${'일월화수목금토'[t.getUTCDay()]}요일`; };
   const solved = d => LEVELS.reduce((n, l) => n + sum(d, l, l + 'R'), sum(d, 'han', 'ilmk', 'lifek', 'ilm', 'rev'));
-  const both = d => !!d.joyoAll && (d.ilmk || 0) >= DAILY;     // 상용한자 학습 · 빈칸 · 읽기와 일무따 외움을 모두 채운 날
+  /* 달력의 색과 ✓ 는 그릴 때마다 하루 기록의 개수로 정한다. 기준을 바꿔도 기록은 고치지 않고, 지난 날도 새 기준으로 보인다
+     색 — 학습 · 빈칸 · 읽기 가운데 한 가지 분량(10)부터 中, 두 가지(20)부터 多, 세 가지(30)를 넘으면 超過 */
+  const MID = QUIZ_DAY, MANY = STUDY_DAY + QUIZ_DAY, FULL = STUDY_DAY + QUIZ_DAY * 2;
+  const both = d => (!!d.joyoAll || (d.han || 0) >= STUDY_DAY && (d.joyo || 0) >= QUIZ_DAY && (d.joyoR || 0) >= QUIZ_DAY) && (d.ilmk || 0) >= DAILY;     // 상용한자 학습 · 빈칸 · 읽기와 일무따 외움을 모두 채운 날
   const gauge = (n, all, cls = '') => `<div class="gauge ${cls}"><i style="width:${all ? Math.min(100, n / all * 100) : 0}%"></i></div>`;
   const row = (t, n, all, more = '') => `<div class="prog"><p><span>${t}</span><span><b>${n.toLocaleString()}</b>${all ? ` / ${all.toLocaleString()}` : '개'}${more}</span></p>${all ? gauge(n, all) : ''}</div>`;
   /* 「오늘」의 목표 막대 — 절반 미만은 노랑, 목표까지는 초록, 목표를 넘기면 무지개. 숫자는 세트와 상관없이 오늘 실제로 한 것만 센다 */
-  const GOAL = { han: 10, word: 50 };
+  const GOAL = { han: STUDY_DAY, word: QUIZ_DAY };
   const goal = (t, n, all) => `<div class="prog"><p><span>${t}</span><span><b>${n}</b> / ${all}</span></p>${gauge(n, all, n > all ? 'over' : n < all / 2 ? 'low' : '')}</div>`;
   const didToday = k => wentToday('joyo', k).size;     // 틀린 단어도 푼 것으로 센다
   const pct = (n, all) => all ? `<em>${n && n / all < .01 ? '1% 미만' : Math.floor(n / all * 100) + '%'}</em>` : '';
@@ -45,8 +48,8 @@ function makeSTAT() {
     const start = first / 864e5, days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), cells = [];
     for (let i = 0; i < f.getUTCDay(); i++) cells.push('<span></span>');
     for (let i = 0; i < days; i++) {
-      const d = start + i, r = log[d] || {}, n = solved(r), lv = n > 100 ? 4 : n >= 40 ? 3 : n >= 20 ? 2 : n || r.heard ? 1 : 0;
-      cells.push(`<button data-act="stat" data-v="day" data-id="${d}" class="l${lv}" ${d > today() ? 'disabled' : ''} ${d === today() ? 'aria-current="date"' : ''} aria-pressed="${d === sel}" aria-label="${name(d)}, 학습 ${n}개${lv === 4 ? ', 100개 초과' : ''}${both(r) ? ', 하루 분량 완료' : ''}"><span>${i + 1}</span><small>${both(r) ? '✓' : n || ''}</small></button>`);
+      const d = start + i, r = log[d] || {}, n = solved(r), lv = n > FULL ? 4 : n >= MANY ? 3 : n >= MID ? 2 : n || r.heard ? 1 : 0;
+      cells.push(`<button data-act="stat" data-v="day" data-id="${d}" class="l${lv}" ${d > today() ? 'disabled' : ''} ${d === today() ? 'aria-current="date"' : ''} aria-pressed="${d === sel}" aria-label="${name(d)}, 학습 ${n}개${lv === 4 ? `, ${FULL}개 초과` : ''}${both(r) ? ', 하루 분량 완료' : ''}"><span>${i + 1}</span><small>${both(r) ? '✓' : n || ''}</small></button>`);
     }
     return `<div class="calhead"><button class="icon" data-act="stat" data-v="move" data-id="1" aria-label="지난달">${ARROW('M14.500 6l-6 6 6 6')}</button><b>${y}년 ${m + 1}월</b><button class="icon" data-act="stat" data-v="move" data-id="-1" aria-label="다음 달" ${back ? '' : 'disabled'}>${ARROW('M9.500 6l6 6-6 6')}</button></div>
       <div class="cal">${[...'일월화수목금토'].map(x => `<i>${x}</i>`).join('')}${cells.join('')}${sel ? `<div class="bubble" role="status"><strong>${name(sel)}</strong>${detail(log, sel)}</div>` : ''}</div><div class="today-log">${detail(log, today())}</div>`;

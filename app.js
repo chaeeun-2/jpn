@@ -429,7 +429,7 @@ const talk = s => s.replace(/」「/g, '」<br>「');
    · 어제 세트를 다 학습했으면 퀴즈가 남았어도 넘어간다. 남은 단어는 「지난 한자의 남은 단어」로 모인다
    · 다 학습하지 못했으면 어제 외워 둔 한자(old)의 남은 퀴즈도 오늘 퀴즈에 이어서 나온다
    han = 학습한 한자, day.han = { d: 날, ids: 오늘 학습한 한자 } */
-const STUDY_DAY = 10, STUDY_MORE = 5, QUIZ_DAY = 50, QUIZ_MORE = 20;
+const STUDY_DAY = 10, STUDY_MORE = 5, QUIZ_DAY = 10, QUIZ_MORE = 10;
 let step = ['quiz', 'review'].includes(read('step', '')) ? read('step', '') : 'study', han = new Set(read('han', [])), hanNow = '', hanAgain = false;
 /* 한자 복습 — hanrev = { 한자: { s: 통과한 횟수, d: 다시 볼 날 } }. 단어와 같이 3 · 7 · 30일 뒤에 묻고, 하루 100개에는 넣지 않는다 */
 const hanRev = read('hanrev', {});
@@ -474,7 +474,7 @@ function spread(groups, k, n) {
   }
   return on;
 }
-/* 오늘 전에 이미 푼 단어(early)는 하루 50개에 넣지 않는다 */
+/* 오늘 전에 이미 푼 단어(early)는 하루 분량(QUIZ_DAY)에 넣지 않는다 */
 const early = k => { const now = wentToday('joyo', k); return setWords(k).filter(w => (BOOKS[k].known.has(w.id) || missed(k, w.id)) && !now.has(w.id)).length; };
 const planWords = k => spread(quizGroups(), k, early(k) + Math.max(QUIZ_DAY, daySet().upto?.[k] || 0));
 const latePick = () => { const gs = [...new Set(lateWords().map(w => w.g))], k = kind(), un = w => !BOOKS[k].known.has(w.id) && !missed(k, w.id); return spread(gs, k, lateWords().filter(w => !un(w)).length + QUIZ_MORE).filter(un); };
